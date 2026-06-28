@@ -53,3 +53,15 @@ test('a temporary WordPress failure retries once and then throws', async () => {
     console.error = originalConsoleError
   }
 })
+
+test('revalidate route invalidates quiz cache tag for central admin updates', async () => {
+  const source = await import('node:fs/promises').then(({ readFile }) =>
+    readFile(new URL('../app/api/revalidate/route.js', import.meta.url), 'utf8')
+  )
+
+  assert.match(source, /import \{ revalidatePath, revalidateTag \} from 'next\/cache'/)
+  assert.match(source, /if \(type === 'quiz'\) \{[\s\S]*revalidateTag\('quiz'\)/)
+  assert.match(source, /tags\.push\('quiz'\)/)
+  assert.match(source, /tags,/)
+  assert.match(source, /paths,/)
+})
