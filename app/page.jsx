@@ -60,9 +60,8 @@ function buildHomeToc(articleTitle, quizHeading) {
 export async function generateMetadata() {
   const post = await getDailyQuizPost();
   const seoDateLabel = getSeoKarachiDateLabel();
-
-  const title = `Today Telenor Answer ${seoDateLabel} - My Telenor Quiz Answers`;
-  const description = `Check today Telenor answer for the My Telenor app quiz. Get all 5 correct Telenor quiz answers today and win free internet MBs daily.`;
+  const title = `Telenor Quiz Today ${seoDateLabel} - Latest Telenor Answer Today`;
+  const description = `Check today Telenor answer for the My Telenor app quiz. Get all 5 correct Telenor quiz today answers and win free internet MBs daily.`;
   const ogImage =
     post?._embedded?.['wp:featuredmedia']?.[0]?.source_url ||
     `${SITE_CONFIG.siteUrl}${SITE_CONFIG.defaultOgImage}`;
@@ -88,10 +87,10 @@ export default async function HomePage() {
 
   const todayLabel = getKarachiDateLabel();
   const seoDateLabel = getSeoKarachiDateLabel();
-  const seoTitle = `Today Telenor Answer ${seoDateLabel} - My Telenor Quiz Answers`;
-  const seoDescription = `Check today Telenor answer for the My Telenor app quiz. Get all 5 correct Telenor quiz answers today and win free internet MBs daily.`;
-  const articleTitle = `Today Telenor Answer ${todayLabel} - My Telenor Quiz Answers`;
-  const quizHeading = `Today Telenor 5 Question Answer ${todayLabel}`;
+  const seoTitle = `Telenor Quiz Today ${seoDateLabel} - Latest Telenor Answer Today`;
+  const seoDescription = `Check today Telenor answer for the My Telenor app quiz. Get all 5 correct Telenor quiz today answers and win free internet MBs daily.`;
+  const articleTitle = `Telenor Quiz Today ${todayLabel} - Latest Telenor Answer Today `;
+  const quizHeading = `Today Telenor Answer 5 Question ${todayLabel}`;
   const homeToc = buildHomeToc(articleTitle, quizHeading);
   const homepageSchema = {
     '@context': 'https://schema.org',
