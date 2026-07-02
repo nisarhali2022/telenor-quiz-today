@@ -15,6 +15,7 @@ export default function AdBanner({
   const resolvedSlot = slot || AD_POSITIONS[position] || AD_SLOTS.TOP_LEADERBOARD
   const collapseUnfilled = position !== 'top'
   const isConfigured =
+    SITE_CONFIG.adsenseEnabled === true &&
     SITE_CONFIG.googleAdsenseId &&
     !SITE_CONFIG.googleAdsenseId.includes('XXXX') &&
     hasConfiguredAdSlot(resolvedSlot)

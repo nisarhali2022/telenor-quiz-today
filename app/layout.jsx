@@ -44,6 +44,7 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   const hasAdSenseClient =
+    SITE_CONFIG.adsenseEnabled === true &&
     SITE_CONFIG.googleAdsenseId &&
     !SITE_CONFIG.googleAdsenseId.includes('XXXX')
   const organizationId = `${SITE_CONFIG.siteUrl}/#organization`

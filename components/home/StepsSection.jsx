@@ -13,25 +13,25 @@ export const HOME_STEPS = [
   {
     num: 2,
     title: 'Log in with Your Telenor SIM',
-    desc: 'Start by opening the app and registering with your Telenor number. The login process takes only a moment and gives you full access to in-app offers and quizzes.',
+    desc: 'Open the app and register with your Telenor number. The login process takes only a moment.',
     img: '/assets/login-with-telenor-sim.webp',
   },
   {
     num: 3,
     title: 'Open the Play & Win Section',
-    desc: 'Launch the app and remain on the home screen. Scroll down until you see the Telenor Play & Win or Test Your Skills section. Tap on it to proceed.',
+    desc: 'From the home screen, scroll down and tap the Telenor Play & Win or Test Your Skills section.',
     img: '/assets/open-play-win-section.webp',
   },
   {
     num: 4,
     title: 'Answer Five Quiz Questions',
-    desc: 'You will see 5 multiple-choice questions on your screen. Read each one carefully and select the best answer. The quiz focuses on general knowledge questions Pakistan users commonly enjoy, making the experience quick and engaging.',
+    desc: 'Read each of the 5 multiple-choice questions carefully and select the best answer.',
     img: null,
   },
   {
     num: 5,
     title: 'Get Your Free Internet Reward',
-    desc: 'After submitting all answers, the app checks your results instantly. Answer all five questions correctly and receive 150 MB of free internet credited directly to your Telenor account.',
+    desc: 'Answer all five correctly and receive 150 MB of free internet credited directly to your Telenor account.',
     img: '/assets/answer-five-quiz-questions.webp',
   },
 ];

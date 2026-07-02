@@ -47,6 +47,19 @@ test('ad slots are static literal values', () => {
   assert.match(constants, /BOTTOM:\s*'4404658448'/)
 })
 
+test('adsense can be disabled centrally without removing configuration', () => {
+  const constants = read('lib/constants.js')
+  const layout = read('app/layout.jsx')
+  const adBanner = read('components/ads/AdBanner.jsx')
+  const adInArticle = read('components/ads/AdInArticle.jsx')
+
+  assert.match(constants, /adsenseEnabled:\s*false/)
+  assert.match(constants, /googleAdsenseId:\s*'ca-pub-9444471613078101'/)
+  assert.match(layout, /SITE_CONFIG\.adsenseEnabled === true/)
+  assert.match(adBanner, /SITE_CONFIG\.adsenseEnabled === true/)
+  assert.match(adInArticle, /SITE_CONFIG\.adsenseEnabled === true/)
+})
+
 test('unfilled non-top ad containers can collapse after AdSense reports unfilled', () => {
   const adSenseUnit = read('components/ads/AdSenseUnit.jsx')
   const adBanner = read('components/ads/AdBanner.jsx')

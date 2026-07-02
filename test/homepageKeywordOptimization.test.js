@@ -6,32 +6,36 @@ function read(path) {
   return readFileSync(path, 'utf8')
 }
 
-test('homepage metadata and headings prioritize today telenor answer intent', () => {
+test('homepage metadata and headings use restored f54 content focus', () => {
   const page = read('app/page.jsx')
 
-  assert.match(page, /Today Telenor Answer \$\{seoDateLabel\} - My Telenor Quiz Answers/)
-  assert.match(page, /Today Telenor Answer \$\{todayLabel\} - My Telenor Quiz Answers/)
-  assert.match(page, /Today Telenor 5 Question Answer \$\{todayLabel\}/)
-  assert.match(page, /Quick Answer - Today Telenor Answer/)
-  assert.match(page, /Get all 5 correct Telenor quiz answers today/)
+  assert.match(page, /Telenor Quiz Today \$\{seoDateLabel\} - Latest My Telenor Answer Today/)
+  assert.match(page, /Telenor Quiz today \$\{todayLabel\} - Latest My Telenor Answer Today/)
+  assert.match(page, /Today Telenor Answer \$\{todayLabel\}/)
+  assert.doesNotMatch(page, /Quick Answer - Today Telenor Answer/)
+  assert.match(page, /Get all correct Telenor Quiz Today \$\{seoDateLabel\}/)
 })
 
-test('homepage info sections include concise AEO answer targets', () => {
+test('homepage info sections use restored f54 section set', () => {
   const sections = read('components/home/QuizInfoSections.jsx')
 
-  assert.match(sections, /What is Today Telenor Answer\?/)
-  assert.match(sections, /Where to Enter My Telenor App Answer Today\?/)
-  assert.match(sections, /What is Today Telenor 5 Question Answer\?/)
-  assert.match(sections, /What is Test Your Skills Today\?/)
+  assert.match(sections, /What is the Telenor Daily Quiz\?/)
+  assert.match(sections, /How to Find the Correct My Telenor Quiz Answers Today Instantly\?/)
+  assert.match(sections, /How to Play the Telenor Quiz Today and Win Free MBs\?/)
+  assert.match(sections, /Why People Love the Daily Telenor Quiz\?/)
+  assert.match(sections, /Who Can Join the Today Telenor Quiz Answer\?/)
+  assert.match(sections, /Rewards You Can Get from My Telenor Today Answer/)
+  assert.match(sections, /Common Problems and How to Fix Them/)
+  assert.match(sections, /Proven Tips to Boost Your Success/)
 })
 
-test('fallback FAQs target high-intent Search Console queries', () => {
+test('fallback FAQs use restored f54 questions', () => {
   const faq = read('components/home/FaqSection.jsx')
 
-  assert.match(faq, /What is today Telenor answer\?/)
-  assert.match(faq, /Where can I find My Telenor app answer today\?/)
-  assert.match(faq, /What is today Telenor 5 question answer\?/)
-  assert.match(faq, /How do I play Telenor Play and Win today\?/)
-  assert.match(faq, /What is Test Your Skills today in My Telenor app\?/)
-  assert.match(faq, /How many MBs can I win from Telenor quiz today\?/)
+  assert.match(faq, /What is the today my Telenor question and answer 2026\?/)
+  assert.match(faq, /How many MBs can I win from the Telenor quiz today\?/)
+  assert.match(faq, /How often do Telenor quiz answers update\?/)
+  assert.match(faq, /Can non-Telenor users participate in the quiz\?/)
+  assert.match(faq, /How many times can I play the Telenor quiz each day\?/)
+  assert.match(faq, /Where can I find today Telenor question answer\?/)
 })

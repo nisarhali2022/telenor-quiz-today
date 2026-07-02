@@ -4,28 +4,28 @@ export const FAQ_HEADING = 'FAQs - My Telenor Answers Today'
 
 const FAQS = [
   {
-    q: 'What is today Telenor answer?',
-    a: 'Today Telenor answer is the correct daily quiz answer set for the My Telenor app. Users check it before submitting the quiz to win free MBs.',
+    q: 'What is the today my Telenor question and answer 2026?',
+    a: 'Today My Telenor Answer 2026 provides the latest daily quiz challenges. Users can submit correct answers to earn free MBs, SMS, and call minutes instantly.',
   },
   {
-    q: 'Where can I find My Telenor app answer today?',
-    a: 'You can find My Telenor app answer today in the app quiz area, usually under Play & Win, Rewards, Quiz, or Test Your Skills. This page also lists the latest daily answers.',
+    q: 'How many MBs can I win from the Telenor quiz today?',
+    a: 'Answer the Telenor quiz today correctly to win up to 150 MB of free internet every day. The reward system makes it easy to enjoy extra data while participating in a fun quiz.',
   },
   {
-    q: 'What is today Telenor 5 question answer?',
-    a: 'Today Telenor 5 question answer means the full set of five correct answers for the daily My Telenor quiz. Answering all five correctly helps users claim the daily reward.',
+    q: 'How often do Telenor quiz answers update?',
+    a: 'Telenor quiz answers update every day at midnight. Our website tracks the MyTelenor App quiz in real time and publishes the latest correct answers within minutes.',
   },
   {
-    q: 'How do I play Telenor Play and Win today?',
-    a: 'Open the My Telenor app, sign in with your Telenor number, go to Play & Win or Quiz, choose the correct answers, and submit them to claim your reward.',
+    q: 'Can non-Telenor users participate in the quiz?',
+    a: 'The Telenor Daily Quiz only works for active Telenor SIM users. Prepaid and postpaid numbers both qualify. Dual-SIM phone users can play using their Telenor SIM even if another network is primary.',
   },
   {
-    q: 'What is Test Your Skills today in My Telenor app?',
-    a: 'Test Your Skills today is a My Telenor app quiz section where users answer daily questions. Correct answers can unlock free internet MBs or other rewards.',
+    q: 'How many times can I play the Telenor quiz each day?',
+    a: 'Each Telenor SIM allows one quiz attempt per day. The quiz resets at midnight, giving users a fresh set of questions and rewards every day.',
   },
   {
-    q: 'How many MBs can I win from Telenor quiz today?',
-    a: 'Telenor quiz today commonly offers up to 150 MB of free internet when users answer the daily quiz questions correctly in the My Telenor app.',
+    q: 'Where can I find today Telenor question answer?',
+    a: 'You can find today Telenor question answers directly in the My Telenor App under sections like Quiz, Test Your Skills, or Play & Win. Users also check here to confirm the correct answer before submitting.',
   },
 ];
 

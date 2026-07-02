@@ -7,6 +7,7 @@ import {
 
 export default function AdInArticle() {
   const isConfigured =
+    SITE_CONFIG.adsenseEnabled === true &&
     SITE_CONFIG.googleAdsenseId &&
     !SITE_CONFIG.googleAdsenseId.includes('XXXX') &&
     hasConfiguredAdSlot(AD_SLOTS.IN_ARTICLE)
