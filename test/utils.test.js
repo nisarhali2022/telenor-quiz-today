@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
   calculateReadingTime,
+  isCmsMediaUrl,
   normalizeCmsContentLinks,
   optimizeContentImages,
   removeContentH1Blocks,
@@ -77,4 +78,18 @@ test('gutenberg h1 heading comments are removed with the heading', () => {
 test('CMS content HTML is preserved after server-side sanitization', () => {
   const html = '<p>CMS-managed content</p>'
   assert.equal(normalizeCmsContentLinks(html), html)
+})
+
+test('Supabase CMS media URLs are detected for direct image loading', () => {
+  assert.equal(
+    isCmsMediaUrl(
+      'https://tqsapmnxfuifzybzmbdp.supabase.co/storage/v1/object/public/cms-media/websites/site/media/2026/07/Telecom-Q4.webp'
+    ),
+    true
+  )
+  assert.equal(isCmsMediaUrl('/assets/telenor-quiz-today-logo.webp'), false)
+  assert.equal(
+    isCmsMediaUrl('https://example.com/storage/v1/object/public/cms-media/a.webp'),
+    false
+  )
 })

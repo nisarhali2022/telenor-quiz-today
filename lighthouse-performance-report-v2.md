@@ -3,6 +3,12 @@
 **Audit Type:** Core Web Vitals & Performance Insights  
 **Revision:** Second audit after partial fixes applied
 
+Current note: this is a historical snapshot. The current project has since
+migrated to a Supabase CMS runtime at commit `98b388b`. Use
+`PROJECT_OVERVIEW.md`, `SEO_ANALYSIS.md`, and
+`COMPREHENSIVE_PROJECT_AUDIT.md` for current status before acting on any
+recommendation below.
+
 > **Historical report:** This audit also predates the completed June 19, 2026
 > migration and performance pass. The proposed first-news-image `priority`
 > change is no longer the current recommendation because it produced competing

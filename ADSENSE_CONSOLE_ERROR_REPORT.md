@@ -1,14 +1,33 @@
 # AdSense 403 Console Error Report
 
+Last updated: 2026-07-19
+
+## Current Project Status
+
+The current pulled project is Supabase CMS-backed. AdSense is no longer treated
+as an always-on frontend feature. It is controlled by CMS site settings:
+
+- `app/layout.jsx` loads the AdSense script only when CMS `adsense.enabled` is
+  `true` and a valid `publisherId` exists.
+- `components/ads/AdBanner.jsx` and `components/ads/AdInArticle.jsx` render
+  nothing when CMS AdSense is disabled.
+- `app/ads.txt/route.js` returns CMS-provided `adsTxt` only when AdSense is
+  enabled; otherwise it returns `404`.
+
+So, if AdSense is disabled in CMS, the browser should not send
+`googleads.g.doubleclick.net/pagead/ads` requests at all.
+
 ## Error Observed
 
-During local development on `http://localhost:3000/`, the browser console can show errors like:
+When CMS AdSense is enabled during local development on
+`http://localhost:3000/`, the browser console can show errors like:
 
 ```text
 googleads.g.doubleclick.net/pagead/ads?... Failed to load resource: the server responded with a status of 403
 ```
 
-The request includes the real AdSense account and slot currently configured in the project:
+The request can include the AdSense account and slot provided by CMS settings
+or fallback project constants:
 
 ```text
 Publisher ID: ca-pub-9444471613078101
@@ -45,9 +64,11 @@ This is why local development can show `403` even when the same code is valid fo
 
 ## Is This A Project Bug?
 
-No, not by itself.
+No, not by itself, when it only happens locally with AdSense enabled.
 
-The project is loading the configured AdSense publisher ID and slot. The `403` is Google deciding not to fill or authorize the ad request for the current origin.
+The project is loading the configured AdSense publisher ID and slot. The `403`
+is Google deciding not to fill or authorize the ad request for the current
+origin.
 
 This becomes a real production issue only if the same behavior happens on the approved live domain:
 
@@ -59,12 +80,18 @@ https://telenorquiztoday.com.pk
 
 ### Local Development
 
-Treat the `403` as expected console noise when real AdSense is enabled on `localhost`.
+Treat the `403` as expected console noise when real AdSense is enabled on
+`localhost`.
 
-If the local console needs to stay clean, add a development-only guard so real AdSense ad units do not render on localhost. In that case, show a simple placeholder such as:
+The current cleaner option is to disable AdSense in CMS while developing
+locally. That should stop the AdSense script, `<ins class="adsbygoogle">`
+elements, and Google ad requests.
+
+If the local console needs to stay clean while production remains monetized:
 
 ```text
-Ad placeholder - local development only
+CMS AdSense disabled locally
+CMS AdSense enabled only for production testing
 ```
 
 This would keep production ads unchanged while preventing local Google ad requests.
@@ -85,19 +112,22 @@ Do not change the publisher ID or ad slot unless Google AdSense provides new val
 - Confirm AdSense shows the site as `Ready` or `Authorized`.
 - Confirm testing is done without an ad blocker.
 - Confirm the live page source includes the AdSense script.
+- Confirm CMS AdSense is enabled and contains the correct publisher ID.
+- Confirm CMS `adsTxt` contains the approved seller line.
 - Confirm ad containers have enough visible width and height.
 - Confirm the page being tested is not blocked by robots or noindex rules.
 - Confirm the live domain, not `localhost`, is the URL inside ad requests.
 
 ## Optional Development Improvement
 
-A future code improvement can disable real AdSense requests only in local development.
+A future code improvement can add an explicit local-development guard, but the
+CMS enable/disable setting already provides the main switch.
 
 Expected behavior:
 
 - On `localhost`, show a local placeholder instead of loading AdSense units.
 - On production, keep the current AdSense script and ad units active.
-- Do not change `ads.txt`.
+- Do not change CMS `adsTxt`.
 - Do not change the publisher ID.
 - Do not change the ad slot unless AdSense requires it.
 
@@ -105,7 +135,7 @@ This would reduce local console noise without affecting live ad serving or RPM.
 
 ## Documentation Status
 
-This report was added on June 27, 2026 and is referenced from the project
-overview, structure, SEO, audit, Lighthouse, and deployment notes so future
-local console checks do not confuse AdSense localhost `403` responses with
-Next.js application errors.
+This report was added on June 27, 2026 and updated on July 19, 2026 after the
+Supabase CMS migration. It is referenced from the project overview, structure,
+SEO, audit, Lighthouse, and deployment notes so future local console checks do
+not confuse AdSense localhost `403` responses with Next.js application errors.

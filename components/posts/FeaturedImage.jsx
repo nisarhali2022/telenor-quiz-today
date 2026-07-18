@@ -4,6 +4,7 @@ import {
   getFeaturedImageAlt,
   getCategoryColor,
   getFirstCategory,
+  isCmsMediaUrl,
 } from '@/lib/utils'
 
 export default function FeaturedImage({
@@ -18,6 +19,7 @@ export default function FeaturedImage({
   const alt = getFeaturedImageAlt(post)
   const category = getFirstCategory(post)
   const fallbackColor = getCategoryColor(category?.slug || 'default')
+  const unoptimized = isCmsMediaUrl(src)
 
   if (!src) {
     return (
@@ -40,6 +42,7 @@ export default function FeaturedImage({
         className={`object-cover ${className}`}
         sizes={sizes}
         quality={quality}
+        unoptimized={unoptimized}
       />
     )
   }
@@ -55,6 +58,7 @@ export default function FeaturedImage({
       className={`w-full h-auto object-cover ${className}`}
       sizes={sizes}
       quality={quality}
+      unoptimized={unoptimized}
     />
   )
 }

@@ -83,6 +83,20 @@ test('next image config allows all image quality values used by components', () 
   assert.match(featuredImage, /quality = 70/)
 })
 
+test('CMS media images bypass the Next image optimizer to avoid Vercel 402s', () => {
+  const latestNewsGrid = read('components/home/LatestNewsGrid.jsx')
+  const featuredImage = read('components/posts/FeaturedImage.jsx')
+  const recentPosts = read('components/widgets/RecentPosts.jsx')
+  const utils = read('lib/utils.js')
+
+  assert.match(utils, /export function isCmsMediaUrl/)
+  assert.match(utils, /hostname\.endsWith\('\.supabase\.co'\)/)
+  assert.match(utils, /\/storage\/v1\/object\/public\/cms-media\//)
+  assert.match(latestNewsGrid, /unoptimized=\{isCmsMediaUrl\(img\)\}/)
+  assert.match(featuredImage, /unoptimized=\{unoptimized\}/)
+  assert.match(recentPosts, /unoptimized=\{isCmsMediaUrl\(imageUrl\)\}/)
+})
+
 test('adsense script uses native script tag to avoid Next data-nscript warning', () => {
   const layout = read('app/layout.jsx')
 

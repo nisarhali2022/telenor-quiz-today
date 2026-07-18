@@ -1,8 +1,76 @@
 # Comprehensive Project Audit
 
+## Current Audit Update - 2026-07-19
+
+Public domain: `https://telenorquiztoday.com.pk`
+
+Current project type: Next.js App Router frontend with Supabase CMS RPC
+backend.
+
+Current source state:
+
+| Check | Result |
+| --- | --- |
+| Git state | `master` aligned with `origin/master` |
+| Current commit | `98b388b Migrate public site from WordPress to Supabase CMS` |
+| `npm.cmd run test` | Passed: 79 tests |
+| `npm.cmd run lint` | Passed |
+| `npm.cmd run build` | Passed with network access for Google Fonts |
+| Runtime backend scan | Supabase CMS active; WordPress runtime files removed |
+
+The public frontend is no longer WordPress-runtime based. The active data flow
+is:
+
+```text
+Next.js route
+  -> lib/cms/index.js
+  -> Supabase REST RPC
+  -> adapted CMS objects
+  -> public page/components
+```
+
+Current required production variables:
+
+```text
+NEXT_PUBLIC_SUPABASE_URL
+NEXT_PUBLIC_SUPABASE_ANON_KEY
+CMS_SITE_DOMAIN
+CMS_REVALIDATION_SECRET
+CRON_SECRET
+```
+
+Current high-priority checks before/after deployment:
+
+1. Confirm Vercel has the Supabase/CMS environment variables.
+2. Confirm the CMS website domain is `telenorquiztoday.com.pk`.
+3. Configure the CMS revalidation webhook:
+   `https://telenorquiztoday.com.pk/api/revalidate`.
+4. Rotate `CMS_REVALIDATION_SECRET` and `CRON_SECRET` if they were pasted or
+   shared outside private deployment settings.
+5. Verify homepage, category, article, legal, author, sitemap, robots, and
+   `/ads.txt` routes after deployment. `/ads.txt` is expected to return `200`
+   only when CMS AdSense is enabled and `adsTxt` is configured; it returns
+   `404` by design when ads are disabled.
+6. Re-run PageSpeed and Search Console checks after the Supabase-backed site is
+   live.
+
+AdSense is now controlled by CMS site settings. If CMS disables AdSense, the
+script and ad units do not render. If CMS enables AdSense with a valid
+publisher ID, ads load through the existing guarded ad components.
+
+> Historical note: the older audit below was written on 2026-06-27 for the
+> previous WordPress REST API architecture. Treat WordPress-specific findings
+> below as historical unless a finding also applies to the current Supabase CMS
+> adapter.
+
+---
+
+## Historical Audit - 2026-06-27
+
 Audit date: 2026-06-27  
 Public domain reviewed: https://telenorquiztoday.com.pk  
-Project type: Next.js App Router frontend with WordPress REST API backend
+Project type at that time: Next.js App Router frontend with WordPress REST API
+backend
 
 ## 1. Executive Summary
 

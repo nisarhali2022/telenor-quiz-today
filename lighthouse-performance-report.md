@@ -2,6 +2,12 @@
 **URL:** `https://telenor-quiz-today-puce.vercel.app`  
 **Audit Type:** Core Web Vitals & Performance Insights
 
+Current note: this is a historical snapshot. The current project has since
+migrated to a Supabase CMS runtime at commit `98b388b`. Use
+`PROJECT_OVERVIEW.md`, `SEO_ANALYSIS.md`, and
+`COMPREHENSIVE_PROJECT_AUDIT.md` for current status before acting on any
+recommendation below.
+
 > **Historical report:** This audit predates the June 19, 2026 headless
 > migration and performance updates. Its recommendation to prioritize the first
 > Latest News image was superseded after runtime measurement. Duplicate/custom
