@@ -1,7 +1,8 @@
 import Link from 'next/link'
 import Image from 'next/image'
-import { NAV_LINKS, SITE_CONFIG } from '@/lib/constants'
+import { SITE_CONFIG } from '@/lib/constants'
 import HeaderControls from './HeaderControls'
+import HeaderNavigation from './HeaderNavigation'
 
 export default function Header() {
   return (
@@ -27,15 +28,7 @@ export default function Header() {
               </Link>
 
               <nav className="hidden items-center gap-0.5 lg:flex">
-                {NAV_LINKS.map((link) => (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    className="whitespace-nowrap rounded px-3 py-2 text-sm font-semibold text-text-primary transition-colors duration-150 hover:bg-primary-light hover:text-primary"
-                  >
-                    {link.label}
-                  </Link>
-                ))}
+                <HeaderNavigation />
               </nav>
 
               <HeaderControls />

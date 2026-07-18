@@ -1,8 +1,5 @@
-function getWordPressImagePattern() {
-  const apiUrl =
-    process.env.WORDPRESS_API_URL ||
-    process.env.NEXT_PUBLIC_WORDPRESS_API_URL ||
-    ''
+function getSupabaseImagePattern() {
+  const apiUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || ''
 
   if (!apiUrl) return null
 
@@ -12,14 +9,28 @@ function getWordPressImagePattern() {
     return {
       protocol: protocol.replace(':', ''),
       hostname,
-      pathname: '/wp-content/uploads/**',
+      pathname: '/storage/v1/object/public/cms-media/**',
     }
   } catch {
     return null
   }
 }
 
-const wordpressImagePattern = getWordPressImagePattern()
+const supabaseImagePattern = getSupabaseImagePattern()
+const cspReportOnly = process.env.CSP_REPORT_ONLY === 'true'
+const contentSecurityPolicyReportOnly = [
+  "default-src 'self'",
+  "base-uri 'self'",
+  "object-src 'none'",
+  "frame-ancestors 'none'",
+  "form-action 'self'",
+  "img-src 'self' data: https://*.supabase.co",
+  "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net",
+  "connect-src 'self' https://*.supabase.co https://www.google-analytics.com https://region1.google-analytics.com",
+  "style-src 'self' 'unsafe-inline'",
+  "font-src 'self' data:",
+  "frame-src https://googleads.g.doubleclick.net https://tpc.googlesyndication.com",
+].join('; ')
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -31,7 +42,7 @@ const nextConfig = {
     imageSizes: [32, 48, 64, 96, 128, 160, 256, 384],
     qualities: [60, 70, 75],
     minimumCacheTTL: 86400,
-    remotePatterns: wordpressImagePattern ? [wordpressImagePattern] : [],
+    remotePatterns: supabaseImagePattern ? [supabaseImagePattern] : [],
   },
   async headers() {
     return [
@@ -46,6 +57,14 @@ const nextConfig = {
         headers: [
           { key: 'X-Frame-Options', value: 'DENY' },
           { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+          {
+            key: 'Permissions-Policy',
+            value: 'camera=(), geolocation=(), microphone=(), payment=(), usb=()',
+          },
+          ...(cspReportOnly
+            ? [{ key: 'Content-Security-Policy-Report-Only', value: contentSecurityPolicyReportOnly }]
+            : []),
         ],
       },
     ]

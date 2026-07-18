@@ -13,7 +13,27 @@ export const QUIZ_INFO_HEADINGS = {
 
 export const CONCLUSION_HEADING = 'Conclusion'
 
-export default function QuizInfoSections() {
+export default function QuizInfoSections({ sections = [] }) {
+  if (sections.length > 0) {
+    return (
+      <div className="render-deferred">
+        {sections.map((section) => (
+          <section
+            key={section.key}
+            id={createHomepageAnchorId(section.heading)}
+            className={section.key === 'rewards' ? 'my-8 bg-surface border border-border rounded-xl p-6' : 'my-8'}
+          >
+            <h2 className={`font-heading font-bold text-xl text-text-primary ${section.key === 'rewards' ? 'mb-3' : 'mb-4'}`}>{section.heading}</h2>
+            <div
+              className={`article-content text-sm leading-relaxed space-y-3 ${section.key === 'rewards' ? 'text-text-primary' : 'text-text-secondary'}`}
+              dangerouslySetInnerHTML={{ __html: section.bodyHtml }}
+            />
+          </section>
+        ))}
+      </div>
+    )
+  }
+
   return (
     <div className="render-deferred">
       <section id={createHomepageAnchorId(QUIZ_INFO_HEADINGS.whatIs)} className="my-8">
@@ -190,13 +210,15 @@ export default function QuizInfoSections() {
   )
 }
 
-export function ConclusionSection() {
+export function ConclusionSection({ heading = CONCLUSION_HEADING, bodyHtml = '' }) {
   return (
-    <section id={createHomepageAnchorId(CONCLUSION_HEADING)} className="my-8 bg-primary/5 border border-primary/20 rounded-xl p-6">
+    <section id={createHomepageAnchorId(heading)} className="my-8 bg-primary/5 border border-primary/20 rounded-xl p-6">
       <h2 className="font-heading font-bold text-xl text-text-primary mb-3">
-        {CONCLUSION_HEADING}
+        {heading}
       </h2>
-      <p className="text-sm text-text-secondary leading-relaxed">
+      {bodyHtml ? (
+        <div className="article-content text-sm text-text-secondary leading-relaxed" dangerouslySetInnerHTML={{ __html: bodyHtml }} />
+      ) : <p className="text-sm text-text-secondary leading-relaxed">
         Telenor Answer today opens more than just a chance to win free
         internet. It turns everyday moments into opportunities to learn, grow,
         and stay connected without spending extra on your mobile balance.
@@ -205,7 +227,7 @@ export function ConclusionSection() {
         <strong className="text-text-primary">
           Your next 150 MB of free internet waits just five questions away.
         </strong>
-      </p>
+      </p>}
       <div className="mt-4 flex gap-3 flex-wrap">
         <a
           href="https://play.google.com/store/apps/details?id=com.telenor.pakistan.mytelenor"

@@ -1,11 +1,21 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  normalizeWordPressContentLinks,
+  calculateReadingTime,
+  normalizeCmsContentLinks,
   optimizeContentImages,
-  isWordPressMediaUrl,
   removeContentH1Blocks,
 } from '../lib/utils.js'
+
+test('published CMS reading time is used when archive cards omit the article body', () => {
+  assert.equal(calculateReadingTime('', 4), '4 min read')
+  assert.equal(calculateReadingTime('<p>Only a few words.</p>', 2), '2 min read')
+})
+
+test('reading time falls back to article word count when no CMS value is supplied', () => {
+  const html = `<p>${Array.from({ length: 401 }, () => 'word').join(' ')}</p>`
+  assert.equal(calculateReadingTime(html), '3 min read')
+})
 
 test('body images preserve supplied responsive markup', () => {
   const html =
@@ -21,7 +31,7 @@ test('body images preserve supplied responsive markup', () => {
   assert.equal((result.match(/\bsizes=/g) || []).length, 1)
 })
 
-test('body images infer dimensions from WordPress filenames', () => {
+test('body images infer dimensions from sized CMS media filenames', () => {
   const result = optimizeContentImages(
     '<img src="https://example.com/photo-683x1024.webp">'
   )
@@ -44,16 +54,6 @@ test('body images receive fallback dimensions without optimizer sources', () => 
   assert.match(result, /src="https:\/\/example\.com\/photo\.webp"/)
 })
 
-test('wordpress media URLs are detected for optimizer bypass', () => {
-  assert.equal(
-    isWordPressMediaUrl(
-      'https://wp.telenorquiztoday.com.pk/wp-content/uploads/2026/03/example.webp'
-    ),
-    true
-  )
-  assert.equal(isWordPressMediaUrl('/assets/local-logo.webp'), false)
-})
-
 test('content h1 blocks are removed while lower headings remain', () => {
   const result = removeContentH1Blocks(
     '<h1 class="wp-block-heading">Post Title</h1><p>Intro</p><h2>Section</h2>'
@@ -74,40 +74,7 @@ test('gutenberg h1 heading comments are removed with the heading', () => {
   assert.match(result, /<p>Body<\/p>/)
 })
 
-test('wordpress backend content links are rewritten to the public site', () => {
-  process.env.WORDPRESS_API_URL =
-    'https://wp.telenorquiztoday.com.pk/wp-json/wp/v2'
-
-  const result = normalizeWordPressContentLinks(
-    '<p>Also Read: <a href="https://wp.telenorquiztoday.com.pk/telecom/example-post/">Example</a></p>'
-  )
-
-  assert.match(
-    result,
-    /href="https:\/\/telenorquiztoday\.com\.pk\/telecom\/example-post\/"/
-  )
-})
-
-test('wordpress system links are not rewritten', () => {
-  process.env.WORDPRESS_API_URL =
-    'https://wp.telenorquiztoday.com.pk/wp-json/wp/v2'
-
-  const result = normalizeWordPressContentLinks(
-    '<a href="https://wp.telenorquiztoday.com.pk/wp-content/uploads/file.webp">File</a>'
-  )
-
-  assert.match(result, /href="https:\/\/wp\.telenorquiztoday\.com\.pk\/wp-content\/uploads\/file\.webp"/)
-})
-
-test('visible wordpress backend contact text is rewritten', () => {
-  process.env.WORDPRESS_API_URL =
-    'https://wp.telenorquiztoday.com.pk/wp-json/wp/v2'
-
-  const result = normalizeWordPressContentLinks(
-    '<p>Email: info@wp.telenorquiztoday.com.pk</p><p>Contact Page: https://wp.telenorquiztoday.com.pk/contact</p>'
-  )
-
-  assert.match(result, /info@telenorquiztoday\.com\.pk/)
-  assert.match(result, /https:\/\/telenorquiztoday\.com\.pk\/contact/)
-  assert.doesNotMatch(result, /wp\.telenorquiztoday\.com\.pk/)
+test('CMS content HTML is preserved after server-side sanitization', () => {
+  const html = '<p>CMS-managed content</p>'
+  assert.equal(normalizeCmsContentLinks(html), html)
 })

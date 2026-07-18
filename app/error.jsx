@@ -7,7 +7,7 @@ export default function ErrorPage({ reset }) {
         Temporarily unavailable
       </h1>
       <p className="text-text-secondary max-w-md mb-6">
-        We could not load the latest content from WordPress. Please try again
+        We could not load the latest content from the CMS. Please try again
         in a moment.
       </p>
       <button

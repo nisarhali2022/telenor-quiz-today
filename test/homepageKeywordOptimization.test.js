@@ -6,12 +6,14 @@ function read(path) {
   return readFileSync(path, 'utf8')
 }
 
-test('homepage metadata and headings use restored f54 content focus', () => {
+test('homepage metadata and manual-content layout use the requested focus', () => {
   const page = read('app/page.jsx')
 
   assert.match(page, /Telenor Quiz Today \$\{seoDateLabel\} - Latest My Telenor Answer Today/)
-  assert.match(page, /Telenor Quiz today \$\{todayLabel\} - Latest My Telenor Answer Today/)
-  assert.match(page, /Today Telenor Answer \$\{todayLabel\}/)
+  assert.match(page, /const homeHtml = formatCmsTemplate\(homeContent\.heroText, visibleDateLabel\)/)
+  assert.match(page, /splitHomeContentAtQuizHeading\(homeHtml\)/)
+  assert.match(page, /<QuizAnswerCards questions=\{quiz\?\.questions \|\| \[\]\} \/>/)
+  assert.match(page, /heading=\{LATEST_NEWS_HEADING\}/)
   assert.doesNotMatch(page, /Quick Answer - Today Telenor Answer/)
   assert.match(page, /Get all correct Telenor Quiz Today \$\{seoDateLabel\}/)
 })

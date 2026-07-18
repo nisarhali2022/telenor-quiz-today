@@ -7,13 +7,12 @@ import {
   getCategoryColor,
   getFeaturedImageAlt,
   getFeaturedImageUrl,
-  isWordPressMediaUrl,
 } from '@/lib/utils';
 import { createHomepageAnchorId } from '@/lib/homeAnchors';
 import { LATEST_NEWS_HEADING } from '@/lib/homeHeadings';
 import { selectLatestNewsPosts } from '@/lib/latestNewsSelection';
 
-export default function LatestNewsGrid({ posts, limit = 6 }) {
+export default function LatestNewsGrid({ posts, limit = 6, heading = LATEST_NEWS_HEADING }) {
   const [visiblePosts, setVisiblePosts] = useState(() =>
     (posts || []).slice(0, limit)
   );
@@ -26,9 +25,9 @@ export default function LatestNewsGrid({ posts, limit = 6 }) {
   if (!posts?.length) return null;
 
   return (
-    <section id={createHomepageAnchorId(LATEST_NEWS_HEADING)} className="my-8">
+    <section id={createHomepageAnchorId(heading)} className="my-8">
       <h2 className="font-heading font-bold text-xl text-text-primary mb-5 pb-2 border-b-2 border-accent inline-block">
-        {LATEST_NEWS_HEADING}
+        {heading}
       </h2>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -51,7 +50,6 @@ export default function LatestNewsGrid({ posts, limit = 6 }) {
                     className="object-cover group-hover:scale-105 transition-transform duration-300"
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 273px"
                     quality={60}
-                    unoptimized={isWordPressMediaUrl(img)}
                   />
                 ) : (
                   <div className={`w-full h-full ${getCategoryColor(category?.slug || 'default')}`} />

@@ -1,10 +1,12 @@
+'use client'
+
 import LazyAdSenseUnit from './LazyAdSenseUnit'
 import {
   AD_POSITIONS,
   AD_SLOTS,
   hasConfiguredAdSlot,
-  SITE_CONFIG,
 } from '@/lib/constants'
+import { useAdSenseSettings } from './AdSenseProvider'
 
 export default function AdBanner({
   position = 'top',
@@ -12,12 +14,13 @@ export default function AdBanner({
   className = '',
   eager = position === 'top',
 }) {
+  const { enabled, publisherId } = useAdSenseSettings()
   const resolvedSlot = slot || AD_POSITIONS[position] || AD_SLOTS.TOP_LEADERBOARD
   const collapseUnfilled = position !== 'top'
   const isConfigured =
-    SITE_CONFIG.adsenseEnabled === true &&
-    SITE_CONFIG.googleAdsenseId &&
-    !SITE_CONFIG.googleAdsenseId.includes('XXXX') &&
+    enabled === true &&
+    publisherId &&
+    !publisherId.includes('XXXX') &&
     hasConfiguredAdSlot(resolvedSlot)
 
   if (!isConfigured) return null

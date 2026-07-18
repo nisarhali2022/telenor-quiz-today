@@ -2,32 +2,14 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
-import { useEffect, useState } from 'react';
 import {
   getFeaturedImageAlt,
   getFeaturedImageUrl,
   getFirstCategory,
-  isWordPressMediaUrl,
 } from '@/lib/utils';
 
-function shufflePosts(posts) {
-  const shuffled = [...posts];
-  for (let i = shuffled.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-  }
-  return shuffled;
-}
-
 export default function RecentPosts({ posts = [], limit = 5 }) {
-  const [visiblePosts, setVisiblePosts] = useState(() =>
-    posts.slice(0, limit)
-  );
-
-  useEffect(() => {
-    if (!posts.length) return;
-    setVisiblePosts(shufflePosts(posts).slice(0, limit));
-  }, [posts, limit]);
+  const visiblePosts = posts.slice(0, limit);
 
   if (!posts || posts.length === 0) return null;
 
@@ -50,7 +32,6 @@ export default function RecentPosts({ posts = [], limit = 5 }) {
                     fill
                     className="object-cover group-hover:scale-105 transition-transform duration-200"
                     sizes="64px"
-                    unoptimized={isWordPressMediaUrl(imageUrl)}
                   />
                 ) : (
                   <div className="w-full h-full bg-gradient-to-br from-primary to-accent" />

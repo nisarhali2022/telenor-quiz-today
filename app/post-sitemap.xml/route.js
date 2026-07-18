@@ -1,15 +1,15 @@
 import {
   getLatestLastModified,
+  getSitemapOrigin,
   getSitemapPosts,
   renderUrlSitemap,
   xmlResponse,
 } from '@/lib/sitemap'
-import { SITE_CONFIG } from '@/lib/constants'
 
 export async function GET() {
-  const posts = await getSitemapPosts()
+  const [origin, posts] = await Promise.all([getSitemapOrigin(), getSitemapPosts()])
   const blogEntry = {
-    loc: `${SITE_CONFIG.siteUrl}/blog`,
+    loc: `${origin}/blog`,
     lastmod: getLatestLastModified(posts),
     images: [],
   }

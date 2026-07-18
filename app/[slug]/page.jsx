@@ -4,8 +4,7 @@ import {
   getCategoryBySlug,
   getPageBySlug,
   getPostsByCategory,
-  getAllCategorySlugs,
-} from '@/lib/wordpress';
+} from '@/lib/cms';
 import { LEGACY_HOME_REDIRECT_SLUGS, SITE_CONFIG } from '@/lib/constants';
 import PostGrid from '@/components/posts/PostGrid';
 import Sidebar from '@/components/layout/Sidebar';
@@ -14,36 +13,20 @@ import Breadcrumbs from '@/components/navigation/Breadcrumbs';
 import AdBanner from '@/components/ads/AdBanner';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
 
-import FeaturedImage from '@/components/posts/FeaturedImage';
-import PostMeta from '@/components/posts/PostMeta';
-import TableOfContents from '@/components/posts/TableOfContents';
-import { generateTocAndInjectIds } from '@/lib/toc';
-import AdInArticle from '@/components/ads/AdInArticle';
-import ShareButtons from '@/components/ui/ShareButtons';
-import TrustPageLinks from '@/components/navigation/TrustPageLinks';
+import LegalPage from '@/components/legal/LegalPage';
 import {
-  injectAdAfterFirstParagraph,
-  normalizeWordPressContentLinks,
-  optimizeContentImages,
-  removeContentH1Blocks,
-  toPlainText,
   truncateText,
 } from '@/lib/utils';
 import {
   buildMetadata,
   canonicalPath,
   getCategoryDescription,
-  getPageMetadataOverride,
+  getCmsMetadata,
   isInvalidArchivePage,
   parsePageNumber,
 } from '@/lib/seo';
 
 export const revalidate = 3600;
-
-export async function generateStaticParams() {
-  const slugs = await getAllCategorySlugs();
-  return slugs.map((item) => ({ slug: item.slug }));
-}
 
 export async function generateMetadata({ params, searchParams }) {
   const { slug } = await params;
@@ -77,23 +60,25 @@ export async function generateMetadata({ params, searchParams }) {
   // 2. Is it a page?
   const page = await getPageBySlug(slug);
   if (page) {
-    const metadataOverride = getPageMetadataOverride(slug);
     const yoast = page.yoast_head_json;
-    const title = metadataOverride?.title || yoast?.title || page.title?.rendered;
+    const cmsMetadata = getCmsMetadata(page);
+    const title = yoast?.title || page.title?.rendered;
     const description =
-      metadataOverride?.description ||
       yoast?.description ||
       truncateText(page.excerpt?.rendered || page.content?.rendered || '', 160);
-    const imageUrl = page._embedded?.['wp:featuredmedia']?.[0]?.source_url || `${SITE_CONFIG.siteUrl}${SITE_CONFIG.defaultOgImage}`;
+    const imageUrl =
+      cmsMetadata.image ||
+      page._embedded?.['wp:featuredmedia']?.[0]?.source_url ||
+      `${SITE_CONFIG.siteUrl}${SITE_CONFIG.defaultOgImage}`;
     return buildMetadata({
       title,
       description,
       path: `/${slug}`,
-      type: metadataOverride?.type || 'article',
+      type: 'website',
       image: imageUrl,
-      publishedTime: metadataOverride ? undefined : page.date,
-      modifiedTime: page.modified,
-      absoluteTitle: metadataOverride ? false : Boolean(yoast?.title),
+      canonicalUrl: cmsMetadata.canonicalUrl,
+      robots: cmsMetadata.robots,
+      absoluteTitle: Boolean(yoast?.title),
     });
   }
 
@@ -150,45 +135,7 @@ export default async function SlugPage({ params, searchParams }) {
   // 2. Check if Page
   const page = await getPageBySlug(slug);
   if (page) {
-    const metadataOverride = getPageMetadataOverride(slug);
-    const contentHtml = normalizeWordPressContentLinks(
-      removeContentH1Blocks(page.content?.rendered || '')
-    );
-    const optimizedHtml = optimizeContentImages(contentHtml);
-    const { modifiedHtml, toc } = generateTocAndInjectIds(optimizedHtml);
-    const titleText = toPlainText(page.title?.rendered);
-    const tocWithTitle = [{ id: 'article-title', text: titleText, level: 1 }, ...toc];
-    const adMarker = '<!--AD_IN_ARTICLE-->';
-    const contentWithAd = injectAdAfterFirstParagraph(modifiedHtml, adMarker);
-    const [beforeAd, afterAd] = contentWithAd.split(adMarker);
-    
-    const breadcrumbItems = [{ label: 'Home', href: '/' }, { label: toPlainText(page.title?.rendered) }];
-
-    return (
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-8">
-          <article className="min-w-0">
-            <Breadcrumbs items={breadcrumbItems} currentPath={`/${slug}`} />
-            <h1
-              id="article-title"
-              className="font-heading font-bold text-3xl sm:text-4xl text-text-primary leading-tight mt-2 mb-4"
-            >
-              {titleText}
-            </h1>
-            <PostMeta post={page} />
-            <div className="mt-5 mb-6"><FeaturedImage post={page} priority /></div>
-            <TableOfContents toc={tocWithTitle} />
-            <div className="article-content prose prose-lg max-w-none prose-headings:font-heading prose-headings:text-text-primary prose-a:text-accent hover:prose-a:underline prose-img:rounded-lg prose-img:shadow-sm prose-blockquote:border-l-4 prose-blockquote:border-accent" dangerouslySetInnerHTML={{ __html: beforeAd }} />
-            <AdInArticle />
-            {afterAd && <div className="article-content prose prose-lg max-w-none prose-headings:font-heading prose-headings:text-text-primary prose-a:text-accent hover:prose-a:underline prose-img:rounded-lg prose-img:shadow-sm" dangerouslySetInnerHTML={{ __html: afterAd }} />}
-            <div className="mt-8"><AdBanner position="after-content" /></div>
-            {metadataOverride && <TrustPageLinks />}
-            <ShareButtons title={toPlainText(page.title?.rendered)} url={`${SITE_CONFIG.siteUrl}/${slug}`} />
-          </article>
-          <Suspense fallback={<LoadingSpinner size="lg" className="py-10" />}><Sidebar /></Suspense>
-        </div>
-      </div>
-    );
+    return <LegalPage slug={slug} fallbackTitle="Page" page={page} showLastUpdated={false} />;
   }
 
   notFound();

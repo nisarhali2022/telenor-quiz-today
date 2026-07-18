@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
-import { SITE_CONFIG } from '@/lib/constants'
+import { useAdSenseSettings } from './AdSenseProvider'
 
 function isDuplicateAdPushError(error) {
   return /already have ads/i.test(String(error?.message || error))
@@ -14,6 +14,7 @@ export default function AdSenseUnit({
   placementKey,
 }) {
   const adRef = useRef(null)
+  const { publisherId } = useAdSenseSettings()
 
   useEffect(() => {
     const adElement = adRef.current
@@ -67,7 +68,7 @@ export default function AdSenseUnit({
         key={placementKey}
         className="adsbygoogle"
         style={{ display: 'block' }}
-        data-ad-client={SITE_CONFIG.googleAdsenseId}
+        data-ad-client={publisherId}
         data-ad-slot={slot}
         data-ad-format={format}
         data-full-width-responsive="true"

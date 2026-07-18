@@ -6,12 +6,12 @@ function read(path) {
   return readFileSync(path, 'utf8')
 }
 
-test('special WordPress pages strip body h1 blocks before rendering content', () => {
+test('special CMS pages strip body h1 blocks before rendering content', () => {
   const about = read('app/about-us/page.jsx')
-  const privacy = read('app/privacy-policy/page.jsx')
+  const legalPage = read('components/legal/LegalPage.jsx')
 
   assert.match(about, /removeContentH1Blocks/)
-  assert.match(privacy, /removeContentH1Blocks/)
+  assert.match(legalPage, /removeContentH1Blocks/)
 })
 
 test('contact page uses a stable descriptive meta description', () => {
@@ -47,17 +47,17 @@ test('ad slots are static literal values', () => {
   assert.match(constants, /BOTTOM:\s*'4404658448'/)
 })
 
-test('adsense can be disabled centrally without removing configuration', () => {
-  const constants = read('lib/constants.js')
+test('adsense is controlled centrally by public CMS settings', () => {
   const layout = read('app/layout.jsx')
   const adBanner = read('components/ads/AdBanner.jsx')
   const adInArticle = read('components/ads/AdInArticle.jsx')
 
-  assert.match(constants, /adsenseEnabled:\s*false/)
-  assert.match(constants, /googleAdsenseId:\s*'ca-pub-9444471613078101'/)
-  assert.match(layout, /SITE_CONFIG\.adsenseEnabled === true/)
-  assert.match(adBanner, /SITE_CONFIG\.adsenseEnabled === true/)
-  assert.match(adInArticle, /SITE_CONFIG\.adsenseEnabled === true/)
+  assert.match(layout, /getSiteSettings/)
+  assert.match(layout, /adsense\.enabled === true/)
+  assert.match(adBanner, /useAdSenseSettings/)
+  assert.match(adInArticle, /useAdSenseSettings/)
+  assert.match(adBanner, /^'use client'/)
+  assert.match(adInArticle, /^'use client'/)
 })
 
 test('unfilled non-top ad containers can collapse after AdSense reports unfilled', () => {

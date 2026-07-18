@@ -2,8 +2,11 @@ import { Inter } from 'next/font/google'
 import Script from 'next/script'
 import Header from '@/components/layout/Header'
 import Footer from '@/components/layout/Footer'
+import AdSenseProvider from '@/components/ads/AdSenseProvider'
 import { SITE_CONFIG } from '@/lib/constants'
+import { getSiteSettings } from '@/lib/cms'
 import { serializeJsonLd } from '@/lib/schema'
+import { absoluteUrl } from '@/lib/seo'
 import '@/styles/globals.css'
 
 const inter = Inter({
@@ -42,11 +45,13 @@ export const metadata = {
   },
 }
 
-export default function RootLayout({ children }) {
+export default async function RootLayout({ children }) {
+  const siteSettings = await getSiteSettings()
+  const adsense = siteSettings?.adsense || {}
   const hasAdSenseClient =
-    SITE_CONFIG.adsenseEnabled === true &&
-    SITE_CONFIG.googleAdsenseId &&
-    !SITE_CONFIG.googleAdsenseId.includes('XXXX')
+    adsense.enabled === true &&
+    adsense.publisherId &&
+    !adsense.publisherId.includes('XXXX')
   const organizationId = `${SITE_CONFIG.siteUrl}/#organization`
   const websiteId = `${SITE_CONFIG.siteUrl}/#website`
   const siteSchema = {
@@ -59,7 +64,7 @@ export default function RootLayout({ children }) {
         url: SITE_CONFIG.siteUrl,
         logo: {
           '@type': 'ImageObject',
-          url: SITE_CONFIG.logoUrl,
+          url: absoluteUrl(SITE_CONFIG.logoUrl),
         },
       },
       {
@@ -81,35 +86,37 @@ export default function RootLayout({ children }) {
       data-scroll-behavior="smooth"
     >
       <body className="font-body bg-white text-text-primary">
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: serializeJsonLd(siteSchema) }}
-        />
-        <Header />
-        <main id="main" className="min-h-screen">
-          {children}
-        </main>
-        <Footer />
-        <Script
-          async
-          src={`https://www.googletagmanager.com/gtag/js?id=${SITE_CONFIG.googleAnalyticsId}`}
-          strategy="lazyOnload"
-        />
-        <Script id="google-analytics" strategy="lazyOnload">
-          {`
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){window.dataLayer.push(arguments);}
-            gtag('js', new Date());
-            gtag('config', '${SITE_CONFIG.googleAnalyticsId}');
-          `}
-        </Script>
-        {hasAdSenseClient && (
+        <AdSenseProvider settings={adsense}>
           <script
-            async
-            src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${SITE_CONFIG.googleAdsenseId}`}
-            crossOrigin="anonymous"
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: serializeJsonLd(siteSchema) }}
           />
-        )}
+          <Header />
+          <main id="main" className="min-h-screen">
+            {children}
+          </main>
+          <Footer />
+          <Script
+            async
+            src={`https://www.googletagmanager.com/gtag/js?id=${SITE_CONFIG.googleAnalyticsId}`}
+            strategy="lazyOnload"
+          />
+          <Script id="google-analytics" strategy="lazyOnload">
+            {`
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){window.dataLayer.push(arguments);}
+              gtag('js', new Date());
+              gtag('config', '${SITE_CONFIG.googleAnalyticsId}');
+            `}
+          </Script>
+          {hasAdSenseClient && (
+            <script
+              async
+              src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adsense.publisherId}`}
+              crossOrigin="anonymous"
+            />
+          )}
+        </AdSenseProvider>
       </body>
     </html>
   )

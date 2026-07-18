@@ -1,6 +1,6 @@
 import { notFound, permanentRedirect } from 'next/navigation';
 import { Suspense } from 'react';
-import { getPostBySlug, getRelatedPosts } from '@/lib/wordpress';
+import { getPostBySlug, getRelatedPosts } from '@/lib/cms';
 import { SITE_CONFIG } from '@/lib/constants';
 import {
   getFirstCategory,
@@ -9,7 +9,7 @@ import {
   getAuthorPath,
   getFeaturedImageUrl,
   getPostAuthor,
-  normalizeWordPressContentLinks,
+  normalizeCmsContentLinks,
   optimizeContentImages,
   removeContentH1Blocks,
   toPlainText,
@@ -26,7 +26,7 @@ import AdInArticle from '@/components/ads/AdInArticle';
 import ShareButtons from '@/components/ui/ShareButtons';
 import Sidebar from '@/components/layout/Sidebar';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
-import { buildMetadata } from '@/lib/seo';
+import { absoluteUrl, buildMetadata, getCmsMetadata, resolveCanonicalUrl } from '@/lib/seo';
 import { serializeJsonLd } from '@/lib/schema';
 
 export const revalidate = 3600;
@@ -38,11 +38,15 @@ export async function generateMetadata({ params }) {
 
   const categorySlug = getFirstCategory(post)?.slug || 'uncategorized';
   const yoast = post.yoast_head_json;
+  const cmsMetadata = getCmsMetadata(post);
   const title = yoast?.title || post.title?.rendered;
   const description =
     yoast?.description ||
     truncateText(post.excerpt?.rendered || post.content?.rendered || '', 160);
-  const imageUrl = post._embedded?.['wp:featuredmedia']?.[0]?.source_url || `${SITE_CONFIG.siteUrl}${SITE_CONFIG.defaultOgImage}`;
+  const imageUrl =
+    cmsMetadata.image ||
+    post._embedded?.['wp:featuredmedia']?.[0]?.source_url ||
+    `${SITE_CONFIG.siteUrl}${SITE_CONFIG.defaultOgImage}`;
   return buildMetadata({
     title,
     description,
@@ -51,6 +55,8 @@ export async function generateMetadata({ params }) {
     image: imageUrl,
     publishedTime: post.date,
     modifiedTime: post.modified,
+    canonicalUrl: cmsMetadata.canonicalUrl,
+    robots: cmsMetadata.robots,
     absoluteTitle: Boolean(yoast?.title),
   });
 }
@@ -70,9 +76,9 @@ export default async function PostPage({ params }) {
 
   const relatedPosts = category ? await getRelatedPosts(category.id, post.id, 3) : [];
 
-  const postUrl = `${SITE_CONFIG.siteUrl}/${categorySlug}/${post_slug}`;
+  const publicPostUrl = `${SITE_CONFIG.siteUrl}/${categorySlug}/${post_slug}`;
 
-  const contentHtml = normalizeWordPressContentLinks(
+  const contentHtml = normalizeCmsContentLinks(
     removeContentH1Blocks(post.content?.rendered || '')
   );
   const optimizedHtml = optimizeContentImages(contentHtml);
@@ -85,16 +91,20 @@ export default async function PostPage({ params }) {
 
   const author = getPostAuthor(post);
   const authorPath = getAuthorPath(author);
-  const imageUrl = getFeaturedImageUrl(post);
-  const description = truncateText(
-    post.excerpt?.rendered || post.content?.rendered || '',
-    160
+  const cmsMetadata = getCmsMetadata(post);
+  const canonicalPostUrl = resolveCanonicalUrl(
+    cmsMetadata.canonicalUrl,
+    `/${categorySlug}/${post_slug}`
   );
+  const imageUrl = cmsMetadata.image || getFeaturedImageUrl(post);
+  const description =
+    post.yoast_head_json?.description ||
+    truncateText(post.excerpt?.rendered || post.content?.rendered || '', 160);
   const articleSchema = {
     '@context': 'https://schema.org',
     '@type': 'Article',
-    '@id': `${postUrl}#article`,
-    mainEntityOfPage: { '@type': 'WebPage', '@id': postUrl },
+    '@id': `${canonicalPostUrl}#article`,
+    mainEntityOfPage: { '@type': 'WebPage', '@id': canonicalPostUrl },
     headline: toPlainText(post.title?.rendered),
     description,
     datePublished: post.date,
@@ -112,7 +122,7 @@ export default async function PostPage({ params }) {
       url: SITE_CONFIG.siteUrl,
       logo: {
         '@type': 'ImageObject',
-        url: SITE_CONFIG.logoUrl,
+        url: absoluteUrl(SITE_CONFIG.logoUrl),
       },
     },
     inLanguage: 'en-PK',
@@ -151,7 +161,7 @@ export default async function PostPage({ params }) {
             {afterAd && <div className="article-content prose prose-lg max-w-none prose-headings:font-heading prose-headings:text-text-primary prose-a:text-accent hover:prose-a:underline prose-img:rounded-lg prose-img:shadow-sm" dangerouslySetInnerHTML={{ __html: afterAd }} />}
             <AuthorBox post={post} />
             <div className="mt-8"><AdBanner position="after-content" /></div>
-            <ShareButtons title={toPlainText(post.title?.rendered)} url={postUrl} />
+            <ShareButtons title={toPlainText(post.title?.rendered)} url={publicPostUrl} />
             {relatedPosts.length > 0 && (
               <section className="mt-10">
                 <h2 className="font-heading font-bold text-xl text-text-primary mb-5">Related Posts</h2>

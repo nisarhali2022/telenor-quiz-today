@@ -8,16 +8,16 @@ export default function TableOfContents({ toc, defaultExpanded = false }) {
   if (!toc || toc.length === 0) return null;
 
   return (
-    <div className="bg-[#f8fafc] rounded-lg p-6 mb-8">
-      <div 
-        className="flex items-center justify-between cursor-pointer"
+    <section className="rounded-md border border-slate-200 bg-[#f4f7fb] px-4 py-3 mb-6">
+      <button
+        type="button"
+        className="flex w-full items-center justify-between text-left"
         onClick={() => setIsExpanded(!isExpanded)}
+        aria-expanded={isExpanded}
+        aria-label={isExpanded ? 'Collapse Table of Contents' : 'Expand Table of Contents'}
       >
-        <p className="font-heading font-bold text-lg text-[#152b47] m-0">Table of Contents</p>
-        <button 
-          className="text-[#152b47] hover:text-primary transition-colors focus:outline-none"
-          aria-label={isExpanded ? 'Collapse Table of Contents' : 'Expand Table of Contents'}
-        >
+        <span className="font-heading text-base font-bold text-[#152b47]">Table of Contents</span>
+        <span className="text-[#152b47] transition-colors hover:text-primary">
           <svg 
             className={`w-5 h-5 transform transition-transform duration-200 ${isExpanded ? '' : 'rotate-180'}`} 
             fill="none" 
@@ -26,8 +26,8 @@ export default function TableOfContents({ toc, defaultExpanded = false }) {
           >
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 15l7-7 7 7" />
           </svg>
-        </button>
-      </div>
+        </span>
+      </button>
       
       {isExpanded && (
         <nav className="mt-5">
@@ -57,6 +57,6 @@ export default function TableOfContents({ toc, defaultExpanded = false }) {
           </ul>
         </nav>
       )}
-    </div>
+    </section>
   );
 }

@@ -1,29 +1,26 @@
 import { revalidatePath } from 'next/cache'
 import { NextResponse } from 'next/server'
-import { getKarachiDateISO } from '@/lib/date'
-
-const PATHS_TO_REVALIDATE = [
-  '/',
-  '/sitemap_index.xml',
-  '/page-sitemap.xml',
-]
+import {
+  getHomepageFreshnessSummary,
+  HOMEPAGE_FRESHNESS_PATHS,
+  isAuthorizedCronRequest,
+} from '@/lib/homepageFreshness'
 
 export async function GET(request) {
-  const authorization = request.headers.get('authorization')
   const cronSecret = process.env.CRON_SECRET
 
-  if (!cronSecret || authorization !== `Bearer ${cronSecret}`) {
+  if (!isAuthorizedCronRequest(request, cronSecret)) {
     return NextResponse.json({ message: 'Unauthorized' }, { status: 401 })
   }
 
-  for (const path of PATHS_TO_REVALIDATE) {
+  for (const path of HOMEPAGE_FRESHNESS_PATHS) {
     revalidatePath(path)
   }
 
   return NextResponse.json({
     revalidated: true,
-    paths: PATHS_TO_REVALIDATE,
-    karachiDate: getKarachiDateISO(),
-    timestamp: new Date().toISOString(),
+    schedule: 'midnight-visible-date',
+    paths: HOMEPAGE_FRESHNESS_PATHS,
+    ...getHomepageFreshnessSummary(),
   })
 }

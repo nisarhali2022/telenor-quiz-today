@@ -1,15 +1,18 @@
+'use client'
+
 import LazyAdSenseUnit from './LazyAdSenseUnit'
 import {
   AD_SLOTS,
   hasConfiguredAdSlot,
-  SITE_CONFIG,
 } from '@/lib/constants'
+import { useAdSenseSettings } from './AdSenseProvider'
 
 export default function AdInArticle() {
+  const { enabled, publisherId } = useAdSenseSettings()
   const isConfigured =
-    SITE_CONFIG.adsenseEnabled === true &&
-    SITE_CONFIG.googleAdsenseId &&
-    !SITE_CONFIG.googleAdsenseId.includes('XXXX') &&
+    enabled === true &&
+    publisherId &&
+    !publisherId.includes('XXXX') &&
     hasConfiguredAdSlot(AD_SLOTS.IN_ARTICLE)
 
   if (!isConfigured) return null

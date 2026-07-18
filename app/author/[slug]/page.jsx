@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation'
 import {
   getAuthorBySlug,
   getPostsByAuthor,
-} from '@/lib/wordpress'
+} from '@/lib/cms'
 import {
   buildMetadata,
   canonicalPath,

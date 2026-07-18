@@ -1,37 +1,25 @@
 import { revalidatePath, revalidateTag } from 'next/cache';
 import { NextResponse } from 'next/server';
+import {
+  normalizeCmsRevalidationPayload,
+  verifyCmsRevalidationSecret,
+} from '@/lib/cms/revalidation';
 
 export async function POST(request) {
-  const secret = request.headers.get('x-revalidate-secret');
-  if (secret !== process.env.REVALIDATE_SECRET) {
+  if (!verifyCmsRevalidationSecret(request, process.env.CMS_REVALIDATION_SECRET)) {
     return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
   }
 
   try {
-    const body = await request.json().catch(() => ({}));
-    const { slug, type } = body;
-    const paths = ['/'];
-    const tags = [];
-
-    revalidatePath('/'); // always revalidate homepage (quiz lives here)
-
-    if (slug) {
-      const slugPath = `/${slug}`;
-      revalidatePath(slugPath);
-      paths.push(slugPath);
-    }
-
-    if (type === 'quiz') {
-      revalidateTag('quiz');
-      tags.push('quiz');
-    }
+    const payload = normalizeCmsRevalidationPayload(await request.json().catch(() => ({})));
+    const paths = payload.paths.length > 0 ? payload.paths : ['/', '/blog', '/sitemap_index.xml'];
+    for (const path of paths) revalidatePath(path);
+    revalidateTag('cms');
 
     return NextResponse.json({
       revalidated: true,
-      slug,
-      type,
       paths,
-      tags,
+      event: payload.event,
       timestamp: new Date().toISOString(),
     });
   } catch (err) {

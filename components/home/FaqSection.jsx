@@ -29,24 +29,22 @@ const FAQS = [
   },
 ];
 
-export default function FaqSection({ faqs }) {
+export default function FaqSection({ faqs, heading = FAQ_HEADING }) {
   // Use parsed FAQs if available, otherwise fall back to hardcoded
   const items = faqs?.length ? faqs : FAQS;
 
   return (
-    <section id={createHomepageAnchorId(FAQ_HEADING)} className="my-8">
+    <section id={createHomepageAnchorId(heading)} className="my-8">
       <h2 className="font-heading font-bold text-xl text-text-primary mb-5">
-        {FAQ_HEADING}
+        {heading}
       </h2>
       <div className="space-y-4">
         {items.map((faq, i) => (
           <div key={i} className="border border-border rounded-lg bg-surface px-4 py-3">
             <p className="font-semibold text-text-primary">
-              Q: {faq.q}
+              Q: {faq.question || faq.q}
             </p>
-            <p className="mt-2 text-text-secondary leading-relaxed">
-              A: {faq.a}
-            </p>
+            {faq.answerHtml ? <div className="article-content mt-2 text-text-secondary leading-relaxed" dangerouslySetInnerHTML={{ __html: faq.answerHtml }} /> : <p className="mt-2 text-text-secondary leading-relaxed">A: {faq.a}</p>}
           </div>
         ))}
       </div>

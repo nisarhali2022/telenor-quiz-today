@@ -1,29 +1,37 @@
 import { notFound } from 'next/navigation'
-import { getPageBySlug } from '@/lib/wordpress'
+import { getPageBySlug } from '@/lib/cms'
 import {
-  normalizeWordPressContentLinks,
+  normalizeCmsContentLinks,
   optimizeContentImages,
   removeContentH1Blocks,
   toPlainText,
   truncateText,
 } from '@/lib/utils'
-import { buildMetadata } from '@/lib/seo'
+import { buildMetadata, getCmsMetadata } from '@/lib/seo'
 import { SITE_CONFIG } from '@/lib/constants'
 import Breadcrumbs from '@/components/navigation/Breadcrumbs'
-import TrustPageLinks from '@/components/navigation/TrustPageLinks'
 
 export const revalidate = 3600
 
 export async function generateMetadata() {
   const page = await getPageBySlug('about-us')
-  const title = page?.title?.rendered
-    ? toPlainText(page.title.rendered)
-    : 'About Us'
-  const description = page?.excerpt?.rendered
-    ? truncateText(page.excerpt.rendered, 160)
-    : `Learn more about ${SITE_CONFIG.name}.`
+  const cmsMetadata = getCmsMetadata(page)
+  const title = toPlainText(page?.yoast_head_json?.title || page?.title?.rendered || 'About Us')
+  const description =
+    page?.yoast_head_json?.description ||
+    (page?.excerpt?.rendered
+      ? truncateText(page.excerpt.rendered, 160)
+      : `Learn more about ${SITE_CONFIG.name}.`)
 
-  return buildMetadata({ title, description, path: '/about-us' })
+  return buildMetadata({
+    title,
+    description,
+    path: '/about-us',
+    image: cmsMetadata.image,
+    canonicalUrl: cmsMetadata.canonicalUrl,
+    robots: cmsMetadata.robots,
+    absoluteTitle: Boolean(page?.yoast_head_json?.title),
+  })
 }
 
 export default async function AboutPage() {
@@ -49,15 +57,12 @@ export default async function AboutPage() {
           className="prose prose-lg max-w-none px-5 py-6 sm:px-8 prose-headings:font-heading prose-headings:text-text-primary prose-a:text-accent hover:prose-a:underline prose-img:rounded-lg prose-img:shadow-sm prose-blockquote:border-l-4 prose-blockquote:border-accent prose-blockquote:text-text-secondary"
           dangerouslySetInnerHTML={{
             __html: optimizeContentImages(
-              normalizeWordPressContentLinks(
+              normalizeCmsContentLinks(
                 removeContentH1Blocks(page.content?.rendered || '')
               )
             ),
           }}
         />
-        <div className="px-5 pb-6 sm:px-8">
-          <TrustPageLinks />
-        </div>
       </article>
     </div>
   )

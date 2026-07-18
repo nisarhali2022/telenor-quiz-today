@@ -1,12 +1,23 @@
-import Link from 'next/link';
-import { getFirstCategory } from '@/lib/utils';
+'use client';
 
-export default function PopularPosts({ posts = [] }) {
-  if (posts.length === 0) return null;
+import Link from 'next/link';
+import { useEffect, useState } from 'react';
+import { getFirstCategory } from '@/lib/utils';
+import { selectRandomPosts } from '@/lib/latestNewsSelection';
+
+export default function PopularPosts({ posts = [], limit = 5 }) {
+  const [visiblePosts, setVisiblePosts] = useState(() => posts.slice(0, limit));
+
+  useEffect(() => {
+    if (!posts.length) return;
+    setVisiblePosts(selectRandomPosts(posts, limit));
+  }, [posts, limit]);
+
+  if (!visiblePosts.length) return null;
 
   return (
     <ul className="space-y-3">
-      {posts.map((post, index) => {
+      {visiblePosts.map((post, index) => {
         const categorySlug = getFirstCategory(post)?.slug || 'uncategorized';
         return (
           <li key={post.id}>

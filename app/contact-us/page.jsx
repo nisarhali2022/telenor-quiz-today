@@ -1,24 +1,32 @@
 import { notFound } from 'next/navigation'
-import { getPageBySlug } from '@/lib/wordpress'
+import { getPageBySlug } from '@/lib/cms'
 import {
+  optimizeContentImages,
+  removeContentH1Blocks,
   toPlainText,
 } from '@/lib/utils'
-import { buildMetadata } from '@/lib/seo'
+import { buildMetadata, getCmsMetadata } from '@/lib/seo'
 import Breadcrumbs from '@/components/navigation/Breadcrumbs'
-import ContactForm from '@/components/contact/ContactForm'
-import TrustPageLinks from '@/components/navigation/TrustPageLinks'
 
 export const revalidate = 3600
 
 export async function generateMetadata() {
   const page = await getPageBySlug('contact-us')
-  const title = page?.title?.rendered
-    ? toPlainText(page.title.rendered)
-    : 'Contact Us'
+  const cmsMetadata = getCmsMetadata(page)
+  const title = toPlainText(page?.yoast_head_json?.title || page?.title?.rendered || 'Contact Us')
   const description =
+    page?.yoast_head_json?.description ||
     'Contact Telenor Quiz Today for questions, corrections, feedback, and support related to quiz answers, telecom guides, and website content.'
 
-  return buildMetadata({ title, description, path: '/contact-us' })
+  return buildMetadata({
+    title,
+    description,
+    path: '/contact-us',
+    image: cmsMetadata.image,
+    canonicalUrl: cmsMetadata.canonicalUrl,
+    robots: cmsMetadata.robots,
+    absoluteTitle: Boolean(page?.yoast_head_json?.title),
+  })
 }
 
 export default async function ContactPage() {
@@ -44,9 +52,13 @@ export default async function ContactPage() {
             Have a question, correction, or suggestion? Send us a message and
             our team will review it as soon as possible.
           </p>
+          {page.content?.rendered && (
+            <div
+              className="article-content mt-4 text-text-secondary"
+              dangerouslySetInnerHTML={{ __html: optimizeContentImages(removeContentH1Blocks(page.content.rendered)) }}
+            />
+          )}
 
-          <ContactForm />
-          <TrustPageLinks />
         </article>
 
         <aside className="rounded-2xl border border-border bg-surface p-5 shadow-sm sm:p-6">

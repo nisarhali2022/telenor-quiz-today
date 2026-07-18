@@ -25,3 +25,12 @@ test('heading text and icons are excluded from the forced 16px rule', () => {
 
   assert.match(css, /svg,\s*[\r\n\s]*svg \*/)
 })
+
+test('homepage editor content has an explicit compact type scale and link design', () => {
+  assert.match(css, /\.homepage-content\s*\{[\s\S]*font-size:\s*15px/)
+  assert.match(css, /\.homepage-content h1\s*\{[\s\S]*font-size:\s*clamp\(1\.45rem/)
+  assert.match(css, /\.homepage-content h2\s*\{[\s\S]*font-size:\s*clamp\(1\.18rem/)
+  assert.match(css, /\.homepage-content h3\s*\{[\s\S]*font-size:\s*1\.1rem/)
+  assert.match(css, /\.homepage-content h4\s*\{[\s\S]*font-size:\s*1rem/)
+  assert.match(css, /\.homepage-content a\s*\{[\s\S]*color:\s*#c2410c/)
+})

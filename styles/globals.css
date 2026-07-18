@@ -126,6 +126,136 @@
     font-size: 16px;
   }
 
+  /* Homepage editor content follows the compact typography of the approved design. */
+  .homepage-content {
+    color: #475569;
+    font-size: 15px;
+    line-height: 1.7;
+    text-align: left;
+  }
+
+  .homepage-content > :first-child {
+    margin-top: 0;
+  }
+
+  .homepage-content p,
+  .homepage-content li,
+  .homepage-content td,
+  .homepage-content th {
+    font-size: 15px;
+    line-height: 1.7;
+  }
+
+  .homepage-content p,
+  .homepage-content ul,
+  .homepage-content ol,
+  .homepage-content blockquote,
+  .homepage-content table {
+    margin: 0 0 1rem;
+  }
+
+  .homepage-content h1,
+  .homepage-content h2,
+  .homepage-content h3,
+  .homepage-content h4 {
+    color: #152b47;
+    font-family: var(--font-inter), system-ui, sans-serif;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    line-height: 1.28;
+    scroll-margin-top: 6rem;
+    text-align: left;
+  }
+
+  .homepage-content h1 {
+    font-size: clamp(1.45rem, 3vw, 1.7rem);
+    margin: 0 0 0.8rem;
+  }
+
+  .homepage-content h2 {
+    font-size: clamp(1.18rem, 2.5vw, 1.35rem);
+    margin: 2rem 0 0.7rem;
+  }
+
+  .homepage-content h3 {
+    font-size: 1.1rem;
+    margin: 1.7rem 0 0.6rem;
+  }
+
+  .homepage-content h4 {
+    font-size: 1rem;
+    margin: 1.5rem 0 0.5rem;
+  }
+
+  .homepage-quiz-heading h1,
+  .homepage-quiz-heading h2,
+  .homepage-quiz-heading h3,
+  .homepage-quiz-heading h4 {
+    margin-top: 0;
+    margin-bottom: 0.7rem;
+  }
+
+  .homepage-content a {
+    color: #c2410c;
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 2px;
+  }
+
+  .homepage-content a:hover {
+    color: #9a3412;
+  }
+
+  .homepage-content ul,
+  .homepage-content ol {
+    padding-left: 1.35rem;
+  }
+
+  .homepage-content ul {
+    list-style-type: disc;
+  }
+
+  .homepage-content ol {
+    list-style-type: decimal;
+  }
+
+  .homepage-content li + li {
+    margin-top: 0.35rem;
+  }
+
+  .homepage-content li::marker {
+    color: #c2410c;
+  }
+
+  .homepage-content img {
+    border-radius: 0.5rem;
+    height: auto;
+    margin: 0.5rem 0 1rem;
+    max-width: 100%;
+  }
+
+  .homepage-content table {
+    border-collapse: collapse;
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    width: 100%;
+  }
+
+  .homepage-content th,
+  .homepage-content td {
+    border: 1px solid #dbe3ee;
+    padding: 0.6rem 0.7rem;
+    text-align: left;
+  }
+
+  .homepage-content th {
+    background: #f4f7fb;
+    color: #152b47;
+    font-weight: 700;
+  }
+
   .prose {
     font-family: var(--font-inter), system-ui, sans-serif;
     font-size: 16px;

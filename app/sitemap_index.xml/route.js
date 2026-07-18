@@ -9,23 +9,24 @@ import {
 } from '@/lib/sitemap'
 
 export async function GET() {
-  const posts = await getSitemapPosts()
-  const [pages, categories] = await Promise.all([
+  const [posts, pages, categories] = await Promise.all([
+    getSitemapPosts(),
     getSitemapPages(),
-    getSitemapCategories(posts),
+    getSitemapCategories(),
   ])
+  const origin = SITE_CONFIG.siteUrl
 
   const sitemaps = [
     {
-      loc: `${SITE_CONFIG.siteUrl}/post-sitemap.xml`,
+      loc: `${origin}/post-sitemap.xml`,
       lastmod: getLatestLastModified(posts),
     },
     {
-      loc: `${SITE_CONFIG.siteUrl}/page-sitemap.xml`,
+      loc: `${origin}/page-sitemap.xml`,
       lastmod: getLatestLastModified(pages),
     },
     {
-      loc: `${SITE_CONFIG.siteUrl}/category-sitemap.xml`,
+      loc: `${origin}/category-sitemap.xml`,
       lastmod: getLatestLastModified(categories),
     },
   ]
