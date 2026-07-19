@@ -43,7 +43,7 @@ export default function QuizAnswerCards({ questions }) {
                 <p className="mb-2 text-sm font-bold uppercase tracking-wide text-text-secondary">
                   Options
                 </p>
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                   {q.options.map((opt, j) => {
                     const correct =
                       opt.toLowerCase().trim() === q.answer.toLowerCase().trim()
