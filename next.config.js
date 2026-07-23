@@ -1,3 +1,8 @@
+const {
+  RedirectValidationError,
+  fetchCmsStaticRedirects,
+} = require('./lib/staticRedirects.cjs')
+
 function getSupabaseImagePattern() {
   const apiUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || ''
 
@@ -31,6 +36,36 @@ const contentSecurityPolicyReportOnly = [
   "font-src 'self' data:",
   "frame-src https://googleads.g.doubleclick.net https://tpc.googlesyndication.com",
 ].join('; ')
+
+async function getCmsBuildRedirects() {
+  const settings = {
+    domain: process.env.CMS_SITE_DOMAIN,
+    supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL,
+    supabaseAnonKey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+  }
+  const hasConfiguration = Object.values(settings).every(Boolean)
+
+  if (!hasConfiguration) {
+    const message =
+      'CMS redirect configuration is incomplete; CMS redirects are unavailable.'
+    if (process.env.NODE_ENV === 'production') throw new Error(message)
+    console.warn(message)
+    return []
+  }
+
+  try {
+    return await fetchCmsStaticRedirects(settings)
+  } catch (error) {
+    if (
+      process.env.NODE_ENV === 'production' ||
+      error instanceof RedirectValidationError
+    ) {
+      throw error
+    }
+    console.warn(`CMS redirects were skipped: ${error.message}`)
+    return []
+  }
+}
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -68,6 +103,9 @@ const nextConfig = {
         ],
       },
     ]
+  },
+  async redirects() {
+    return getCmsBuildRedirects()
   },
 }
 

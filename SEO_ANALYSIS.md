@@ -1,6 +1,6 @@
 # SEO Analysis
 
-Last updated: 2026-07-19
+Last updated: 2026-07-23
 
 ## 1. Current Audit Scope
 
@@ -18,6 +18,8 @@ the Supabase CMS adapter.
 - Root layout uses `lang="en-PK"`.
 - Shared metadata builder handles title, description, canonical, Open Graph,
   Twitter, robots, and CMS metadata overrides.
+- CMS canonical overrides are restricted to the official apex/www hostname and
+  normalize to HTTPS, non-www, and no trailing slash.
 - Homepage metadata supports CMS SEO templates and `{date}` replacement.
 - Homepage WebPage JSON-LD uses the SEO date and canonical URL.
 - Root layout emits Organization and WebSite JSON-LD.
@@ -31,6 +33,10 @@ the Supabase CMS adapter.
 - Old fixed-page aliases normalize to canonical sitemap paths.
 - Non-indexable CMS paths such as `/telenor-quiz-today` are excluded from
   sitemap output.
+- Active redirect sources and the private `daily-quiz` record are excluded from
+  sitemap output.
+- CMS redirects are compiled at build time and cannot point to another domain.
+- CMS robots output always contains one official non-www sitemap declaration.
 - Homepage Latest News avoids duplicate imported "Latest News" headings.
 - Editor headings receive stable unique anchors for TOC links.
 
@@ -69,6 +75,11 @@ time.
 
 The sitemap origin is fixed to `SITE_CONFIG.siteUrl`, so local/preview hosts do
 not leak into production sitemap URLs.
+
+Redirect sources are removed from sitemap output. Redirect records are
+validated against the public content index during deployment, so a redirect
+cannot silently replace a published page, post, category, author, or fixed
+application route.
 
 ## 4. AEO and Content Structure
 
@@ -110,6 +121,18 @@ Known performance caveats:
 - PageSpeed should be rerun after production deployment and after ad behavior
   stabilizes.
 
+### Current mobile baseline - 2026-07-20
+
+Production mobile PageSpeed recorded LCP `3.2 s`, TTFB `1.2 s`, and an overall
+performance score of `83`; the Core Web Vitals assessment failed on LCP. INP
+(`189 ms`) and CLS (`0.04`) are within Google's recommended thresholds.
+
+The highest-value SEO-performance work is image delivery: Supabase media is
+currently loaded directly after the Vercel optimizer was disabled to avoid 402
+errors. Supabase Image Transformation is available and should emit responsive
+transformed WebP sources. The approved ad tradeoff is balanced: protect eager
+top placements, but defer lower placements until roughly 300px before view.
+
 ## 6. Indexing and Crawl Checklist
 
 After production deployment, verify:
@@ -136,6 +159,9 @@ After production deployment, verify:
 The source is now Supabase-backed. Production must point to the correct Vercel
 deployment and have the correct Supabase env vars. Otherwise the live site can
 serve stale or wrong data.
+
+`CMS_SITE_DOMAIN` must exactly match the public hostname. This is validated by
+the frontend instead of being inferred from incoming request headers.
 
 ### RISK-02: CMS content quality
 
@@ -172,11 +198,12 @@ they were pasted into any shared place.
 
 ## 9. Current Verification
 
-Local verification on 2026-07-19:
+Local verification on 2026-07-23:
 
-- `npm.cmd run test`: 79 tests passed.
+- `npm.cmd run test`: 86 tests passed.
 - `npm.cmd run lint`: passed.
-- `npm.cmd run build`: passed with network access for Google Fonts.
+- `npm.cmd run build`: passed with network access and live Supabase
+  redirect/content validation.
 - Static scan confirms active Supabase CMS files and removed WordPress runtime
   files.
 

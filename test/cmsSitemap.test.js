@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { normalizeRobotsTxt } from '../lib/robots.js'
 
 test('sitemap and robots endpoints use CMS content but one fixed public origin', () => {
   const sitemap = readFileSync('lib/sitemap.js', 'utf8')
@@ -33,5 +34,30 @@ test('sitemaps normalize fixed-page aliases and exclude non-indexable CMS paths'
   assert.match(sitemap, /\['\/privacy', '\/privacy-policy'\]/)
   assert.match(sitemap, /'\/404-page'/)
   assert.match(sitemap, /'\/telenor-quiz-today'/)
+  assert.match(sitemap, /post\.slug !== 'daily-quiz'/)
+  assert.match(sitemap, /getActiveRedirectSourcePaths/)
   assert.match(sitemap, /dedupeSitemapItems/)
+})
+
+test('robots output preserves crawl rules and forces one official sitemap', () => {
+  const result = normalizeRobotsTxt(
+    [
+      'User-agent: *',
+      'Allow: /',
+      'Disallow: /private/',
+      'Host: wp.telenorquiztoday.com.pk',
+      'Sitemap: https://wp.telenorquiztoday.com.pk/sitemap.xml',
+      'Sitemap: https://example.com/sitemap.xml',
+    ].join('\n'),
+    'https://telenorquiztoday.com.pk'
+  )
+
+  assert.match(result, /Disallow: \/private\//)
+  assert.doesNotMatch(result, /^Host:/m)
+  assert.doesNotMatch(result, /wp\.telenorquiztoday\.com\.pk/)
+  assert.equal((result.match(/^Sitemap:/gm) || []).length, 1)
+  assert.match(
+    result,
+    /Sitemap: https:\/\/telenorquiztoday\.com\.pk\/sitemap_index\.xml/
+  )
 })

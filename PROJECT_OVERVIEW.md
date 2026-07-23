@@ -1,6 +1,6 @@
 # Telenor Quiz Project Overview
 
-Last updated: 2026-07-19
+Last updated: 2026-07-23
 
 ## 1. Purpose
 
@@ -44,7 +44,9 @@ Current runtime surfaces:
 
 - `lib/cms/index.js` reads public CMS data from Supabase RPC functions.
 - `lib/cms/revalidation.js` validates CMS webhook revalidation.
-- `middleware.js` resolves public redirects from Supabase.
+- `lib/staticRedirects.cjs` validates CMS redirects during the Next.js build.
+- `next.config.js` compiles validated same-site CMS redirects into the
+  deployment.
 - `app/api/revalidate/route.js` handles CMS-triggered path revalidation.
 - `app/api/cron/midnight/route.js` and `app/api/cron/seo-refresh/route.js`
   refresh homepage/date sitemap paths.
@@ -93,6 +95,10 @@ Browser request
 The CMS client intentionally adapts Supabase records into WordPress-like
 objects where useful (`title.rendered`, `content.rendered`, `_embedded`) so the
 existing UI components can stay stable while the backend changed.
+
+`CMS_SITE_DOMAIN` is now authoritative for every public CMS read. The client no
+longer selects a CMS website from the incoming request host. The configured
+domain must match the hostname in `SITE_CONFIG.siteUrl`.
 
 ## 6. Core Flows
 
@@ -144,9 +150,14 @@ The payload can include paths. If no paths are supplied, the route revalidates:
 /sitemap_index.xml
 ```
 
-It also revalidates the shared `cms` cache tag.
+It also revalidates the shared `cms` cache tag. Payload paths are limited to 50
+unique normalized internal paths; URLs, query strings, fragments, backslashes,
+and traversal segments are rejected.
 
 Cron routes use `CRON_SECRET` and refresh homepage/date sitemap paths.
+
+CMS content changes use revalidation. CMS redirect changes require a new
+Vercel deployment because redirects are validated and compiled at build time.
 
 ## 7. Environment Variables
 
@@ -156,7 +167,7 @@ Required for the current Supabase CMS frontend:
 | --- | --- |
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL used for public RPC reads |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Public anon key for CMS RPC reads |
-| `CMS_SITE_DOMAIN` | CMS site/domain to resolve on local and preview hosts |
+| `CMS_SITE_DOMAIN` | Fixed CMS website identifier; must match the public site hostname |
 | `CMS_REVALIDATION_SECRET` | Protects CMS webhook revalidation |
 | `CRON_SECRET` | Protects scheduled date refresh endpoints |
 
@@ -198,14 +209,14 @@ by the current deployed frontend runtime.
 
 ## 9. Current Verification
 
-Verified locally after pulling `98b388b` on 2026-07-19:
+Verified locally on 2026-07-23 after the domain/redirect hardening:
 
 | Check | Result |
 | --- | --- |
-| Git sync | `master` aligned with `origin/master` |
-| `npm.cmd run test` | Passed: 79 tests |
+| Git state | Current working tree includes the URL-safety implementation |
+| `npm.cmd run test` | Passed: 86 tests |
 | `npm.cmd run lint` | Passed |
-| `npm.cmd run build` | Passed after allowing network access for Google Fonts |
+| `npm.cmd run build` | Passed with live Supabase redirect/content validation |
 | Runtime backend scan | Supabase CMS code active; WordPress runtime files removed |
 
 ## 10. Remaining Work
@@ -219,3 +230,23 @@ Verified locally after pulling `98b388b` on 2026-07-19:
    private deployment settings.
 5. Re-run PageSpeed and Search Console checks after the Supabase-backed site is
    live on the production domain.
+
+## 11. Mobile Performance Baseline - 2026-07-20
+
+The latest mobile PageSpeed report for the production homepage recorded:
+
+| Metric | Result | Target |
+| --- | --- | --- |
+| Performance | 83 | 90+ |
+| LCP | 3.2 s | Under 2.5 s |
+| INP | 189 ms | Under 200 ms |
+| CLS | 0.04 | Under 0.1 |
+| TTFB | 1.2 s | Under 0.8 s |
+
+SEO, accessibility, and best-practices scores were 100. The approved direction
+is balanced performance and RPM: retain eager top placements, make lower ads
+load nearer to the viewport, and reduce Supabase media transfer sizes without
+returning to the Vercel `/_next/image` endpoint that previously returned 402.
+
+Supabase Image Transformation was verified for public CMS media: a sampled
+125.5 KB source image returned a 21.4 KB transformed WebP at 320px width.

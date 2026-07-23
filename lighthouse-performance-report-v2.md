@@ -9,6 +9,11 @@ migrated to a Supabase CMS runtime at commit `98b388b`. Use
 `COMPREHENSIVE_PROJECT_AUDIT.md` for current status before acting on any
 recommendation below.
 
+The current frontend also validates CMS redirects during deployment, restricts
+canonicals to the official domain, and no longer performs a Supabase redirect
+lookup in request middleware. The historical timing data below predates this
+change.
+
 > **Historical report:** This audit also predates the completed June 19, 2026
 > migration and performance pass. The proposed first-news-image `priority`
 > change is no longer the current recommendation because it produced competing
@@ -360,3 +365,29 @@ Current validation needed:
    materially change JavaScript and network cost.
 3. Use AdSense placement reports to decide whether lower ads should load even
    earlier for RPM or later for speed.
+
+## Current Mobile Baseline - 2026-07-20
+
+Manual mobile PageSpeed for `https://telenorquiztoday.com.pk/` recorded:
+
+| Metric | Result |
+| --- | --- |
+| Performance | 83 |
+| LCP | 3.2 s |
+| INP | 189 ms |
+| CLS | 0.04 |
+| TTFB | 1.2 s |
+
+The Core Web Vitals assessment failed only on LCP. The report identified
+roughly 428 KiB of image-delivery opportunity from large Supabase CMS media and
+substantial third-party work from AdSense. The selected plan is balanced:
+
+1. Use Supabase Image Transformation for responsive card, sidebar, and article
+   images rather than Vercel `/_next/image`.
+2. Preserve eager top ads, but reduce the lower-ad IntersectionObserver margin
+   from 900px to about 300px.
+3. Keep Google Analytics lazy-loaded and re-measure ads-filled and ads-unfilled
+   production runs after deployment.
+
+This section records approved next work; it does not claim the changes are
+already implemented.

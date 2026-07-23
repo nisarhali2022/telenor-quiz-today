@@ -1,6 +1,6 @@
 # Telenor Quiz Project Structure
 
-Last updated: 2026-07-19
+Last updated: 2026-07-23
 
 ## 1. Top-Level Structure
 
@@ -9,12 +9,11 @@ telenor-quiz/
 |-- app/                 Next.js App Router pages, route handlers, metadata
 |-- components/          Layout, home, posts, widgets, ads, legal, UI
 |-- lib/                 CMS client, SEO, sitemap, dates, helpers, constants
-|-- middleware.js        CMS-driven public redirects
 |-- public/              Static assets served by Next.js
 |-- scripts/             CMS/media audit utilities
 |-- styles/              Global Tailwind/CSS
 |-- test/                Node test suite
-|-- next.config.js       Images, headers, CSP settings
+|-- next.config.js       Images, headers, CSP, build-time CMS redirects
 |-- vercel.json          Cron schedules
 ```
 
@@ -80,7 +79,7 @@ Important RPC wrappers:
 | `getCurrentQuiz` | `cms_public_get_current_quiz` | Homepage quiz |
 | `getHomeTemplate` | `get_public_template_content` with `home` | Homepage content/metadata |
 | `getSiteSettings` | `get_public_site_settings` | Layout, AdSense settings |
-| `getRedirects` | `list_public_redirects` | Middleware redirects |
+| `getRedirects` | `list_public_redirects` | Sitemap redirect-source filtering |
 | `getContentIndex` | `list_public_content_index` | Sitemaps |
 
 The client adapts CMS records into UI-friendly objects with fields such as:
@@ -101,12 +100,16 @@ Validates `x-cms-revalidation-secret` and normalizes webhook payload paths.
 
 ### `lib/cmsDomain.js`
 
-Resolves the correct CMS domain for production, local, and preview hosts.
+Validates the fixed `CMS_SITE_DOMAIN` against `SITE_CONFIG.siteUrl`. Public CMS
+reads no longer derive the website from request headers.
 
-### `middleware.js`
+### `lib/staticRedirects.cjs`
 
-Reads CMS redirects and applies public route redirects before the app route
-renders. It avoids matching internal assets and framework routes.
+Loads CMS redirects and the public content index during the build. It accepts
+only same-site destinations and rejects malformed records, external domains,
+published-route collisions, duplicates, loops, chains, and unsafe application
+routes. Approved aliases such as `/privacy` to `/privacy-policy` must match
+their exact application-owned destination.
 
 ## 4. Homepage Components
 
@@ -155,16 +158,29 @@ Ad components:
 - `AdSenseUnit.jsx` avoids duplicate `adsbygoogle.push()` calls.
 - `LazyAdSenseUnit.jsx` lazy-loads lower placements with IntersectionObserver.
 
+### Pending mobile performance tuning
+
+The current lower-placement observer starts loading at `900px` before the
+viewport. The approved balanced direction is to reduce this to approximately
+`300px`, while retaining eager top placements. This change is not implemented
+yet.
+
+Supabase CMS media currently bypasses Vercel image optimization because the
+Vercel `/_next/image` proxy returned 402 responses. The planned replacement is
+Supabase Image Transformation through a custom Next Image loader, preserving
+responsive `srcset` output without using Vercel's failed image proxy.
+
 ## 7. SEO and Sitemap Modules
 
 | File | Responsibility |
 | --- | --- |
-| `lib/seo.js` | Metadata, canonical URLs, robots, CMS metadata overrides |
+| `lib/seo.js` | Metadata, strict same-site canonical URLs, CMS metadata overrides |
 | `lib/schema.js` | Safe JSON-LD serialization |
-| `lib/sitemap.js` | CMS sitemap items and XML rendering |
+| `lib/sitemap.js` | CMS sitemap items, redirect exclusions, XML rendering |
 | `lib/date.js` | Karachi visible date and six-hour SEO date helpers |
-| `lib/redirects.js` | Public redirect helpers |
-| `lib/utils.js` | Text, dates, excerpts, images, authors, categories |
+| `lib/redirects.js` | Redirect-source path normalization for sitemaps |
+| `lib/robots.js` | CMS robots rules with one official sitemap declaration |
+| `lib/utils.js` | Text, dates, excerpts, CMS links, images, authors, categories |
 
 The homepage sitemap `lastmod` uses the six-hour SEO freshness date. Other
 content sitemap dates come from CMS `updatedAt` values.
@@ -191,7 +207,11 @@ Optional JSON:
 ```
 
 If no paths are supplied, the route revalidates `/`, `/blog`, and
-`/sitemap_index.xml`, then revalidates the `cms` tag.
+`/sitemap_index.xml`, then revalidates the `cms` tag. Supplied paths must be
+normalized internal paths and are deduplicated and capped at 50.
+
+Redirect records are not changed by this endpoint. A redirect update requires
+a new deployment so `next.config.js` can validate and compile it.
 
 ### `GET /api/cron/midnight`
 
@@ -227,8 +247,8 @@ Google IDs, and fallback ad slot constants.
 
 Current local verification after the Supabase pull:
 
-- `npm.cmd run test`: 79 tests passed.
+- `npm.cmd run test`: 86 tests passed.
 - `npm.cmd run lint`: passed.
-- `npm.cmd run build`: passed with network access for Google Fonts.
+- `npm.cmd run build`: passed with live Supabase redirect/content validation.
 - Git branch: `master`.
 - Current commit: `98b388b Migrate public site from WordPress to Supabase CMS`.

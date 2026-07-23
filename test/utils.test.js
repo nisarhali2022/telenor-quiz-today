@@ -80,6 +80,30 @@ test('CMS content HTML is preserved after server-side sanitization', () => {
   assert.equal(normalizeCmsContentLinks(html), html)
 })
 
+test('CMS content links normalize stale first-party URLs only', () => {
+  const html = [
+    '<a href="https://www.telenorquiztoday.com.pk/telecom/post/">Public</a>',
+    '<a href="http://localhost:3000/contact-us/">Local</a>',
+    '<a href="https://wp.telenorquiztoday.com.pk/about-us/">Retired CMS</a>',
+    '<a href="https://wp.telenorquiztoday.com.pk/wp-content/uploads/file.pdf">Media</a>',
+    '<a href="https://teleanswertoday.pk/article">External</a>',
+    '<a href="mailto:info@example.com">Email</a>',
+    '<a href="#faqs">Hash</a>',
+  ].join('')
+  const result = normalizeCmsContentLinks(html)
+
+  assert.match(result, /href="\/telecom\/post"/)
+  assert.match(result, /href="\/contact-us"/)
+  assert.match(result, /href="\/about-us"/)
+  assert.match(
+    result,
+    /href="https:\/\/wp\.telenorquiztoday\.com\.pk\/wp-content\/uploads\/file\.pdf"/
+  )
+  assert.match(result, /href="https:\/\/teleanswertoday\.pk\/article"/)
+  assert.match(result, /href="mailto:info@example\.com"/)
+  assert.match(result, /href="#faqs"/)
+})
+
 test('Supabase CMS media URLs are detected for direct image loading', () => {
   assert.equal(
     isCmsMediaUrl(

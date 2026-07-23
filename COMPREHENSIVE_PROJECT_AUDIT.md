@@ -1,6 +1,6 @@
 # Comprehensive Project Audit
 
-## Current Audit Update - 2026-07-19
+## Current Audit Update - 2026-07-23
 
 Public domain: `https://telenorquiztoday.com.pk`
 
@@ -11,9 +11,9 @@ Current source state:
 
 | Check | Result |
 | --- | --- |
-| Git state | `master` aligned with `origin/master` |
+| Git state | Current working tree includes the URL-safety implementation |
 | Current commit | `98b388b Migrate public site from WordPress to Supabase CMS` |
-| `npm.cmd run test` | Passed: 79 tests |
+| `npm.cmd run test` | Passed: 86 tests |
 | `npm.cmd run lint` | Passed |
 | `npm.cmd run build` | Passed with network access for Google Fonts |
 | Runtime backend scan | Supabase CMS active; WordPress runtime files removed |
@@ -38,6 +38,19 @@ CMS_SITE_DOMAIN
 CMS_REVALIDATION_SECRET
 CRON_SECRET
 ```
+
+Current URL-safety controls:
+
+- `CMS_SITE_DOMAIN` is fixed and must match the public site hostname.
+- Redirects are fetched and validated during the production build instead of
+  through request middleware.
+- Redirect destinations must remain on `telenorquiztoday.com.pk`; invalid,
+  conflicting, chained, circular, or external records fail the build.
+- CMS canonical overrides are restricted to the official domain and otherwise
+  fall back to route-generated self-canonicals.
+- Sitemaps exclude active redirect sources and `daily-quiz`.
+- CMS robots rules emit one official sitemap index declaration.
+- Revalidation accepts only normalized internal paths.
 
 Current high-priority checks before/after deployment:
 
@@ -218,13 +231,14 @@ Today</title>` and `<title>Disclaimer | Telenor Quiz Today</title>`.
 ### HIGH-04: Live Core Web Vitals need fresh verification
 
 **Area:** Performance, SEO  
-**Evidence:** PageSpeed API returned 429 during this audit. The local build is
-healthy, but field and lab performance with ads active was not verified.  
+**Evidence:** The initial PageSpeed API check returned 429. A subsequent manual
+mobile report on 2026-07-20 recorded Performance `83`, LCP `3.2 s`, TTFB
+`1.2 s`, INP `189 ms`, and CLS `0.04`.
 **Impact:** Google ranking and user experience depend on real LCP, CLS, and INP
 data. AdSense can materially change results after live fill.  
-**Recommended fix:** Re-run PageSpeed mobile and desktop manually, then verify
-Search Console Core Web Vitals once field data is available. Record results in
-the performance report.  
+**Recommended fix:** Use Supabase Image Transformation for responsive CMS
+media, reduce the lower-ad observer margin from 900px to about 300px, retain
+eager top placements for RPM, and re-test mobile/desktop after deployment.
 **Verification:** PageSpeed report should include LCP, CLS, INP/TBT, FCP,
 render-blocking resources, image-delivery warnings, and third-party script
 cost.

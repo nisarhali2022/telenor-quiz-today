@@ -74,7 +74,32 @@ test('CMS canonical and robots overrides are applied only when valid', () => {
   assert.equal(parseCmsRobotsMeta('not-valid'), undefined)
   assert.equal(
     resolveCanonicalUrl('/about-us/', '/about'),
-    'https://telenorquiztoday.com.pk/about-us/'
+    'https://telenorquiztoday.com.pk/about-us'
+  )
+  assert.equal(
+    resolveCanonicalUrl(
+      'http://www.telenorquiztoday.com.pk/telecom/',
+      '/fallback'
+    ),
+    'https://telenorquiztoday.com.pk/telecom'
+  )
+  assert.equal(
+    resolveCanonicalUrl(
+      'https://teleanswertoday.pk/telecom',
+      '/fallback'
+    ),
+    'https://telenorquiztoday.com.pk/fallback'
+  )
+  assert.equal(
+    resolveCanonicalUrl(
+      'https://wp.telenorquiztoday.com.pk/page',
+      '/fallback'
+    ),
+    'https://telenorquiztoday.com.pk/fallback'
+  )
+  assert.equal(
+    resolveCanonicalUrl('https://localhost:3000/page', '/fallback'),
+    'https://telenorquiztoday.com.pk/fallback'
   )
 
   const cmsMetadata = getCmsMetadata({

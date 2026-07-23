@@ -1,15 +1,10 @@
 import { getSiteSettings } from '@/lib/cms'
 import { SITE_CONFIG } from '@/lib/constants'
+import { normalizeRobotsTxt } from '@/lib/robots'
 
 export async function GET() {
   const settings = await getSiteSettings()
-  const configuredRobots = String(settings?.robotsTxt || '').trim()
-  const body = configuredRobots || [
-    'User-agent: *',
-    'Allow: /',
-    'Disallow: /api/',
-    `Sitemap: ${SITE_CONFIG.siteUrl}/sitemap_index.xml`,
-  ].join('\n')
+  const body = normalizeRobotsTxt(settings?.robotsTxt, SITE_CONFIG.siteUrl)
 
   return new Response(body, {
     headers: {

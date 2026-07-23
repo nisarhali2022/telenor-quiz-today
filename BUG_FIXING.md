@@ -1,6 +1,6 @@
 # Bug Fixing and Change Log
 
-Last updated: 2026-07-19
+Last updated: 2026-07-23
 
 ## 1. Current Status
 
@@ -11,9 +11,9 @@ Current verification after pulling `origin/master`:
 
 | Check | Result |
 | --- | --- |
-| Git state | `master` aligned with `origin/master` |
+| Git state | Current working tree includes the URL-safety implementation |
 | Current commit | `98b388b Migrate public site from WordPress to Supabase CMS` |
-| `npm.cmd run test` | Passed: 79 tests |
+| `npm.cmd run test` | Passed: 86 tests |
 | `npm.cmd run lint` | Passed |
 | `npm.cmd run build` | Passed with network access for Google Fonts |
 
@@ -37,7 +37,7 @@ Added:
 - Supabase CMS RPC client in `lib/cms/index.js`.
 - CMS domain resolver.
 - CMS revalidation helper.
-- CMS-driven redirects in middleware.
+- Validated build-time CMS redirects.
 - Supabase media audit script.
 - CMS-focused route tests.
 
@@ -175,6 +175,42 @@ optimization. Supabase CMS media URLs are now detected and rendered with
 `unoptimized`, so public CMS images load directly from Supabase storage while
 local/static assets can continue using normal Next image behavior.
 
+### FIX-13: External CMS redirect destinations
+
+**Status:** Resolved.
+
+Request-time redirect middleware was removed. Production builds now load CMS
+redirects once, accept only destinations on `telenorquiztoday.com.pk`, preserve
+stored `301`/`302` status codes, and reject collisions, duplicate sources,
+loops, chains, external destinations, and unsafe system routes.
+
+### FIX-14: External or malformed CMS canonicals
+
+**Status:** Resolved.
+
+CMS canonical overrides now accept only relative URLs or apex/www URLs for the
+official domain. Accepted URLs normalize to HTTPS, non-www, and no trailing
+slash. Every other value falls back to the route-generated self-canonical.
+
+### FIX-15: Request-host CMS website selection
+
+**Status:** Resolved.
+
+Public CMS reads now use validated `CMS_SITE_DOMAIN` only. Incoming `Host` and
+`x-forwarded-host` values no longer select which Supabase website supplies
+content.
+
+### FIX-16: Stale CMS links, sitemap URLs, robots, and webhook paths
+
+**Status:** Resolved.
+
+Known first-party and localhost page links normalize to relative public paths
+without changing genuine external links or media. Sitemaps exclude
+`daily-quiz`, non-indexable aliases, and active redirect sources. CMS robots
+rules are preserved but all sitemap declarations are replaced by one official
+non-www sitemap index. Revalidation paths now reject external/malformed values,
+deduplicate entries, and cap each request at 50 paths.
+
 ## 4. Current Open Items
 
 ### OPEN-01: Production environment update
@@ -205,6 +241,9 @@ with:
 x-cms-revalidation-secret: CMS_REVALIDATION_SECRET
 ```
 
+CMS redirect changes require a Vercel deployment; the revalidation webhook
+updates content caches but does not recompile redirects.
+
 ### OPEN-03: Secret rotation
 
 If `CMS_REVALIDATION_SECRET` or `CRON_SECRET` were pasted into chat, tickets,
@@ -227,6 +266,23 @@ After deployment, verify:
 
 Historical Lighthouse and older issue docs may still mention WordPress as
 history. Runtime docs now identify Supabase CMS as the current backend.
+
+### PERF-01: Mobile LCP is above the Core Web Vitals target
+
+**Observed 2026-07-20:** mobile PageSpeed reported Performance `83`, LCP
+`3.2 s`, FCP `1.0 s`, TBT `400 ms`, INP `189 ms`, CLS `0.04`, and TTFB
+`1.2 s`. Core Web Vitals therefore failed because of LCP, while INP and CLS
+remain healthy.
+
+**Primary causes:** oversized direct Supabase grid images, early lower-ad
+loading with a `900px` observer margin, and third-party AdSense/analytics work.
+
+**Approved direction:** keep top ads eager for RPM, load lower ads around
+`300px` before they enter view, and replace direct full-size CMS image delivery
+with Supabase Image Transformation URLs. A public endpoint test reduced a
+125.5 KB source image to 21.4 KB at 320px width.
+
+**Status:** planned; no behavior has been changed by this documentation update.
 
 ## 5. Definition of Done for Future Fixes
 
