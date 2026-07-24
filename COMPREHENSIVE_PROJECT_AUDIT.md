@@ -230,15 +230,23 @@ Today</title>` and `<title>Disclaimer | Telenor Quiz Today</title>`.
 
 ### HIGH-04: Live Core Web Vitals need fresh verification
 
+**Status:** Source optimizations implemented locally on 2026-07-24; production
+measurement remains pending.
+
 **Area:** Performance, SEO  
 **Evidence:** The initial PageSpeed API check returned 429. A subsequent manual
 mobile report on 2026-07-20 recorded Performance `83`, LCP `3.2 s`, TTFB
 `1.2 s`, INP `189 ms`, and CLS `0.04`.
 **Impact:** Google ranking and user experience depend on real LCP, CLS, and INP
 data. AdSense can materially change results after live fill.  
-**Recommended fix:** Use Supabase Image Transformation for responsive CMS
-media, reduce the lower-ad observer margin from 900px to about 300px, retain
-eager top placements for RPM, and re-test mobile/desktop after deployment.
+**Implemented source work:** CMS cards, sidebar thumbnails, related cards, and
+featured images now use responsive Supabase Image Transformation URLs without
+Vercel `/_next/image`. The same bundled pass added deferred lower homepage
+content, a native TOC, tagged server-cached post selection, and safe DOM
+cleanup. Ad loading was intentionally outside this pass.
+**Remaining fix:** Re-test mobile and desktop after deployment, then evaluate
+the separately approved lower-ad observer adjustment if LCP/TBT still require
+it.
 **Verification:** PageSpeed report should include LCP, CLS, INP/TBT, FCP,
 render-blocking resources, image-delivery warnings, and third-party script
 cost.

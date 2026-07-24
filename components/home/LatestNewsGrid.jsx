@@ -1,8 +1,5 @@
-'use client';
-
 import Link from 'next/link';
 import Image from 'next/image';
-import { useEffect, useState } from 'react';
 import {
   getCategoryColor,
   getFeaturedImageAlt,
@@ -11,17 +8,10 @@ import {
 } from '@/lib/utils';
 import { createHomepageAnchorId } from '@/lib/homeAnchors';
 import { LATEST_NEWS_HEADING } from '@/lib/homeHeadings';
-import { selectLatestNewsPosts } from '@/lib/latestNewsSelection';
+import SupabaseImage from '@/components/ui/SupabaseImage';
 
 export default function LatestNewsGrid({ posts, limit = 6, heading = LATEST_NEWS_HEADING }) {
-  const [visiblePosts, setVisiblePosts] = useState(() =>
-    (posts || []).slice(0, limit)
-  );
-
-  useEffect(() => {
-    if (!posts?.length) return;
-    setVisiblePosts(selectLatestNewsPosts(posts, limit));
-  }, [posts, limit]);
+  const visiblePosts = (posts || []).slice(0, limit);
 
   if (!posts?.length) return null;
 
@@ -44,15 +34,28 @@ export default function LatestNewsGrid({ posts, limit = 6, heading = LATEST_NEWS
             >
               <div className="relative w-full aspect-video overflow-hidden bg-surface">
                 {img ? (
-                  <Image
-                    src={img}
-                    alt={getFeaturedImageAlt(post)}
-                    fill
-                    className="object-cover group-hover:scale-105 transition-transform duration-300"
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 273px"
-                    quality={60}
-                    unoptimized={isCmsMediaUrl(img)}
-                  />
+                  isCmsMediaUrl(img) ? (
+                    <SupabaseImage
+                      src={img}
+                      alt={getFeaturedImageAlt(post)}
+                      fill
+                      width={640}
+                      height={360}
+                      widths={[320, 400, 640]}
+                      className="object-cover group-hover:scale-105 transition-transform duration-300"
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 273px"
+                      quality={60}
+                    />
+                  ) : (
+                    <Image
+                      src={img}
+                      alt={getFeaturedImageAlt(post)}
+                      fill
+                      className="object-cover group-hover:scale-105 transition-transform duration-300"
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 273px"
+                      quality={60}
+                    />
+                  )
                 ) : (
                   <div className={`w-full h-full ${getCategoryColor(category?.slug || 'default')}`} />
                 )}

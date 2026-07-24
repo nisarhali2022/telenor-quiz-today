@@ -118,8 +118,9 @@ their exact application-owned destination.
 | `app/page.jsx` | Loads home template, quiz, news pool, metadata, JSON-LD |
 | `lib/homeContent.js` | Splits CMS homepage HTML around quiz heading and adds TOC anchors |
 | `components/home/QuizAnswerCards.jsx` | Quiz fallback and form-like answer cards |
-| `components/home/LatestNewsGrid.jsx` | Two newest posts fixed plus four randomized cards |
-| `components/posts/TableOfContents.jsx` | Expandable TOC |
+| `components/home/LatestNewsGrid.jsx` | Renders two newest posts plus four server-selected cards |
+| `components/posts/TableOfContents.jsx` | Native `details`/`summary` TOC |
+| `lib/cachedPostSelections.js` | Hourly CMS-tagged Latest News and Popular Posts selections |
 
 Homepage content is CMS-owned, not hardcoded React section copy. The app still
 controls the quiz card layout, TOC insertion, and Latest News card rendering.
@@ -165,10 +166,12 @@ viewport. The approved balanced direction is to reduce this to approximately
 `300px`, while retaining eager top placements. This change is not implemented
 yet.
 
-Supabase CMS media currently bypasses Vercel image optimization because the
-Vercel `/_next/image` proxy returned 402 responses. The planned replacement is
-Supabase Image Transformation through a custom Next Image loader, preserving
-responsive `srcset` output without using Vercel's failed image proxy.
+Supabase CMS media bypasses Vercel image optimization because the Vercel
+`/_next/image` proxy returned 402 responses. `lib/supabaseImage.js` and
+`components/ui/SupabaseImage.jsx` now generate direct Supabase Image
+Transformation URLs and responsive `srcset` values. Local assets continue to
+use `next/image`, while original CMS URLs remain available for SEO metadata,
+schema, and sitemaps.
 
 ## 7. SEO and Sitemap Modules
 

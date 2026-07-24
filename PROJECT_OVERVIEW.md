@@ -60,7 +60,9 @@ post archives. That does not mean WordPress is still used.
 - Current quiz loaded from Supabase CMS with a visible fallback when missing.
 - Homepage table of contents generated from editor-authored H1-H4 headings.
 - Latest News section loads a 30-post pool, keeps the two newest posts fixed,
-  and randomizes the remaining four cards client-side.
+  and uses an hourly CMS-tagged server cache for four older selections.
+- The table of contents uses native `details`/`summary` disclosure without
+  client hydration.
 - Blog, category, author, and search archives.
 - Canonical `/<category>/<post>` article routes.
 - Legal/trust pages rendered by the shared legal page component.
@@ -250,3 +252,16 @@ returning to the Vercel `/_next/image` endpoint that previously returned 402.
 
 Supabase Image Transformation was verified for public CMS media: a sampled
 125.5 KB source image returned a 21.4 KB transformed WebP at 320px width.
+The frontend now emits direct Supabase transformation `src` and `srcset` URLs
+for CMS card, sidebar, related-post, and featured images. Original media URLs
+remain unchanged for metadata, schema, and sitemaps.
+
+The same local performance pass also:
+
+- Defers CMS homepage content rendered after Latest News.
+- Moves Latest News and Popular Posts randomization into hourly server caches.
+- Removes the TOC client-state boundary.
+- Removes one render-only homepage root wrapper.
+
+Local verification passed with 93 tests, lint, and a production build. Fresh
+production PageSpeed and real-device results are still required.

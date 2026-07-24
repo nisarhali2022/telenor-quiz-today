@@ -1,35 +1,26 @@
-'use client';
-
-import { useState } from 'react';
-
 export default function TableOfContents({ toc, defaultExpanded = false }) {
-  const [isExpanded, setIsExpanded] = useState(defaultExpanded);
-
   if (!toc || toc.length === 0) return null;
 
   return (
     <section className="rounded-md border border-slate-200 bg-[#f4f7fb] px-4 py-3 mb-6">
-      <button
-        type="button"
-        className="flex w-full items-center justify-between text-left"
-        onClick={() => setIsExpanded(!isExpanded)}
-        aria-expanded={isExpanded}
-        aria-label={isExpanded ? 'Collapse Table of Contents' : 'Expand Table of Contents'}
-      >
-        <span className="font-heading text-base font-bold text-[#152b47]">Table of Contents</span>
-        <span className="text-[#152b47] transition-colors hover:text-primary">
-          <svg 
-            className={`w-5 h-5 transform transition-transform duration-200 ${isExpanded ? '' : 'rotate-180'}`} 
-            fill="none" 
-            stroke="currentColor" 
-            viewBox="0 0 24 24"
-          >
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 15l7-7 7 7" />
-          </svg>
-        </span>
-      </button>
-      
-      {isExpanded && (
+      <details className="group" open={defaultExpanded}>
+        <summary className="flex w-full cursor-pointer list-none items-center justify-between text-left [&::-webkit-details-marker]:hidden">
+          <span className="font-heading text-base font-bold text-[#152b47]">
+            Table of Contents
+          </span>
+          <span className="text-[#152b47] transition-colors hover:text-primary">
+            <svg
+              className="h-5 w-5 rotate-180 transform transition-transform duration-200 group-open:rotate-0"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 15l7-7 7 7" />
+            </svg>
+          </span>
+        </summary>
+
         <nav className="mt-5">
           <ul className="list-none space-y-2.5 m-0 p-0">
             {toc.map((item, index) => {
@@ -56,7 +47,7 @@ export default function TableOfContents({ toc, defaultExpanded = false }) {
             })}
           </ul>
         </nav>
-      )}
+      </details>
     </section>
   );
 }

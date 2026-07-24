@@ -20,6 +20,7 @@ import {
 } from '@/lib/homeContent'
 import { createHomepageAnchorId } from '@/lib/homeAnchors'
 import { LATEST_NEWS_HEADING } from '@/lib/homeHeadings'
+import { getCachedLatestNewsPosts } from '@/lib/cachedPostSelections'
 
 import Sidebar from '@/components/layout/Sidebar'
 import LoadingSpinner from '@/components/ui/LoadingSpinner'
@@ -57,6 +58,7 @@ export default async function HomePage() {
     getLatestPostCards(30),
   ])
   const homeContent = home?.contentData || {}
+  const selectedNewsPosts = await getCachedLatestNewsPosts(newsPosts || [], 6)
   const homeCmsMetadata = getCmsMetadata(home)
   const homeCanonical = resolveCanonicalUrl(homeCmsMetadata.canonicalUrl, '/')
   const visibleDateLabel = getKarachiDateLabel()
@@ -94,7 +96,7 @@ export default async function HomePage() {
   }
 
   return (
-    <div>
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(homepageSchema) }}
@@ -122,11 +124,11 @@ export default async function HomePage() {
               <QuizAnswerCards questions={quiz?.questions || []} />
             </section>
 
-            <LatestNewsGrid posts={newsPosts || []} limit={6} heading={LATEST_NEWS_HEADING} />
+            <LatestNewsGrid posts={selectedNewsPosts} limit={6} heading={LATEST_NEWS_HEADING} />
 
             {afterContent.html ? (
               <div
-                className="article-content homepage-content mt-8"
+                className="article-content homepage-content render-deferred mt-8"
                 dangerouslySetInnerHTML={{ __html: afterContent.html }}
               />
             ) : null}
@@ -137,6 +139,6 @@ export default async function HomePage() {
           </Suspense>
         </div>
       </div>
-    </div>
+    </>
   )
 }

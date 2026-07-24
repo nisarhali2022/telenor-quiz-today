@@ -11,7 +11,7 @@ test('homepage metadata reads CMS template content', () => {
 test('the homepage renders the daily quiz and six news cards without legacy homepage content', () => {
   const source = readFileSync('app/page.jsx', 'utf8')
   assert.match(source, /<QuizAnswerCards questions=\{quiz\?\.questions \|\| \[\]\} \/>/)
-  assert.match(source, /<LatestNewsGrid posts=\{newsPosts \|\| \[\]\} limit=\{6\} heading=\{LATEST_NEWS_HEADING\} \/>/)
+  assert.match(source, /<LatestNewsGrid posts=\{selectedNewsPosts\} limit=\{6\} heading=\{LATEST_NEWS_HEADING\} \/>/)
   assert.doesNotMatch(source, /useLegacyHomeFallback/)
 })
 

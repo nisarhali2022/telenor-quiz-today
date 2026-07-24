@@ -127,11 +127,14 @@ Production mobile PageSpeed recorded LCP `3.2 s`, TTFB `1.2 s`, and an overall
 performance score of `83`; the Core Web Vitals assessment failed on LCP. INP
 (`189 ms`) and CLS (`0.04`) are within Google's recommended thresholds.
 
-The highest-value SEO-performance work is image delivery: Supabase media is
-currently loaded directly after the Vercel optimizer was disabled to avoid 402
-errors. Supabase Image Transformation is available and should emit responsive
-transformed WebP sources. The approved ad tradeoff is balanced: protect eager
-top placements, but defer lower placements until roughly 300px before view.
+Supabase media now uses direct Image Transformation URLs with responsive
+`srcset` values after the Vercel optimizer was disabled to avoid 402 errors.
+Original image URLs remain in metadata, schema, and sitemaps. The bundled local
+pass also removed TOC hydration, moved randomized post selection to tagged
+server caches, deferred long post-news homepage content, and removed one
+render-only wrapper. Production PageSpeed measurement remains pending. The
+approved ad tradeoff is unchanged: protect eager top placements, but defer
+lower placements until roughly 300px before view.
 
 ## 6. Indexing and Crawl Checklist
 

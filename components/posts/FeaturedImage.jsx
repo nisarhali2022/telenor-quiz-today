@@ -6,6 +6,7 @@ import {
   getFirstCategory,
   isCmsMediaUrl,
 } from '@/lib/utils'
+import SupabaseImage from '@/components/ui/SupabaseImage'
 
 export default function FeaturedImage({
   post,
@@ -19,7 +20,7 @@ export default function FeaturedImage({
   const alt = getFeaturedImageAlt(post)
   const category = getFirstCategory(post)
   const fallbackColor = getCategoryColor(category?.slug || 'default')
-  const unoptimized = isCmsMediaUrl(src)
+  const cmsMedia = isCmsMediaUrl(src)
 
   if (!src) {
     return (
@@ -32,6 +33,23 @@ export default function FeaturedImage({
   }
 
   if (fill) {
+    if (cmsMedia) {
+      return (
+        <SupabaseImage
+          src={src}
+          alt={alt}
+          fill
+          width={1200}
+          height={675}
+          widths={[320, 400, 640, 800, 1200]}
+          priority={priority}
+          className={`object-cover ${className}`}
+          sizes={sizes}
+          quality={quality}
+        />
+      )
+    }
+
     return (
       <Image
         src={src}
@@ -42,7 +60,22 @@ export default function FeaturedImage({
         className={`object-cover ${className}`}
         sizes={sizes}
         quality={quality}
-        unoptimized={unoptimized}
+      />
+    )
+  }
+
+  if (cmsMedia) {
+    return (
+      <SupabaseImage
+        src={src}
+        alt={alt}
+        width={1200}
+        height={675}
+        widths={[640, 800, 1200]}
+        priority={priority}
+        className={`w-full h-auto object-cover ${className}`}
+        sizes={sizes}
+        quality={quality}
       />
     )
   }
@@ -58,7 +91,6 @@ export default function FeaturedImage({
       className={`w-full h-auto object-cover ${className}`}
       sizes={sizes}
       quality={quality}
-      unoptimized={unoptimized}
     />
   )
 }

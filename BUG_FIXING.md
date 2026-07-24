@@ -98,7 +98,8 @@ duplicates.
 **Status:** Resolved.
 
 Sidebar Recent Posts and Popular Posts are separated. Popular Posts randomizes
-client-side after hydration, while Recent Posts keeps the newest posts.
+through an hourly CMS-tagged server cache, while Recent Posts keeps the newest
+posts. The widgets no longer reshuffle after hydration.
 
 ### FIX-04: Canonical post route
 
@@ -282,7 +283,12 @@ loading with a `900px` observer margin, and third-party AdSense/analytics work.
 with Supabase Image Transformation URLs. A public endpoint test reduced a
 125.5 KB source image to 21.4 KB at 320px width.
 
-**Status:** planned; no behavior has been changed by this documentation update.
+**Status:** implemented locally as part of the bundled Core Web Vitals pass.
+CMS card, sidebar, related-post, and featured images now use direct Supabase
+transformation `srcset` URLs without Vercel `/_next/image`. The same pass
+added deferred post-news homepage rendering, a native TOC, server-cached post
+selection, and safe DOM cleanup. All 93 tests, lint, and the production build
+passed. Production PageSpeed measurement is pending.
 
 ## 5. Definition of Done for Future Fixes
 

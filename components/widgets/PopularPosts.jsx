@@ -1,17 +1,8 @@
-'use client';
-
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
 import { getFirstCategory } from '@/lib/utils';
-import { selectRandomPosts } from '@/lib/latestNewsSelection';
 
 export default function PopularPosts({ posts = [], limit = 5 }) {
-  const [visiblePosts, setVisiblePosts] = useState(() => posts.slice(0, limit));
-
-  useEffect(() => {
-    if (!posts.length) return;
-    setVisiblePosts(selectRandomPosts(posts, limit));
-  }, [posts, limit]);
+  const visiblePosts = posts.slice(0, limit);
 
   if (!visiblePosts.length) return null;
 

@@ -1,5 +1,3 @@
-'use client';
-
 import Link from 'next/link';
 import Image from 'next/image';
 import {
@@ -8,6 +6,7 @@ import {
   getFirstCategory,
   isCmsMediaUrl,
 } from '@/lib/utils';
+import SupabaseImage from '@/components/ui/SupabaseImage';
 
 export default function RecentPosts({ posts = [], limit = 5 }) {
   const visiblePosts = posts.slice(0, limit);
@@ -27,14 +26,27 @@ export default function RecentPosts({ posts = [], limit = 5 }) {
             >
               <div className="relative w-16 h-14 flex-shrink-0 rounded overflow-hidden bg-surface">
                 {imageUrl ? (
-                  <Image
-                    src={imageUrl}
-                    alt={getFeaturedImageAlt(post)}
-                    fill
-                    className="object-cover group-hover:scale-105 transition-transform duration-200"
-                    sizes="64px"
-                    unoptimized={isCmsMediaUrl(imageUrl)}
-                  />
+                  isCmsMediaUrl(imageUrl) ? (
+                    <SupabaseImage
+                      src={imageUrl}
+                      alt={getFeaturedImageAlt(post)}
+                      fill
+                      width={160}
+                      height={120}
+                      widths={[80, 160]}
+                      className="object-cover group-hover:scale-105 transition-transform duration-200"
+                      sizes="64px"
+                      quality={60}
+                    />
+                  ) : (
+                    <Image
+                      src={imageUrl}
+                      alt={getFeaturedImageAlt(post)}
+                      fill
+                      className="object-cover group-hover:scale-105 transition-transform duration-200"
+                      sizes="64px"
+                    />
+                  )
                 ) : (
                   <div className="w-full h-full bg-gradient-to-br from-primary to-accent" />
                 )}
