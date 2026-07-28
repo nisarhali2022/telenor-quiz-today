@@ -18,6 +18,19 @@ test('homepage loads a 30-post pool and displays six Latest News cards', () => {
   assert.match(source, /<LatestNewsGrid posts=\{selectedNewsPosts\} limit=\{6\}/)
 })
 
+test('homepage Latest News uses a lead, stacked standard cards, and three bottom cards', () => {
+  const source = read('components/home/LatestNewsGrid.jsx')
+
+  assert.match(source, /const leadPost = visiblePosts\[0\]/)
+  assert.match(source, /const sidePosts = visiblePosts\.slice\(1, 3\)/)
+  assert.match(source, /const bottomPosts = visiblePosts\.slice\(3, 6\)/)
+  assert.match(source, /className="lg:col-span-2"/)
+  assert.match(source, /lg:grid-rows-2/)
+  assert.match(source, /lg:grid-cols-3/)
+  assert.doesNotMatch(source, /variant="compact"/)
+  assert.doesNotMatch(source, /lg:grid-cols-\[120px_minmax\(0,1fr\)\]/)
+})
+
 test('sidebar keeps the five newest posts separate from rotating Popular Posts', () => {
   const source = read('components/layout/Sidebar.jsx')
 

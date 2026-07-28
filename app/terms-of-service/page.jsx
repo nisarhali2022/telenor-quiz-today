@@ -8,6 +8,7 @@ export function generateMetadata() {
     fallbackTitle: 'Terms of Service',
     fallbackDescription:
       'Read the Terms of Service for Telenor Quiz Today, including acceptable use, content limitations, user responsibilities, and platform rules.',
+    robots: { index: true, follow: true },
   })
 }
 

@@ -6,7 +6,7 @@ import {
   getPostsByCategory,
 } from '@/lib/cms';
 import { LEGACY_HOME_REDIRECT_SLUGS, SITE_CONFIG } from '@/lib/constants';
-import PostGrid from '@/components/posts/PostGrid';
+import CategoryArchiveLayout from '@/components/posts/CategoryArchiveLayout';
 import Sidebar from '@/components/layout/Sidebar';
 import Pagination from '@/components/navigation/Pagination';
 import Breadcrumbs from '@/components/navigation/Breadcrumbs';
@@ -121,7 +121,7 @@ export default async function SlugPage({ params, searchParams }) {
         <AdBanner position="top" />
         <div className="mt-6 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-8">
           <section>
-            <PostGrid posts={posts} showDate={false} />
+            <CategoryArchiveLayout posts={posts} currentPage={currentPage} />
             <Pagination currentPage={currentPage} totalPages={totalPages} basePath={`/${slug}`} />
           </section>
           <Suspense fallback={<LoadingSpinner size="lg" className="py-10" />}>

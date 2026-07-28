@@ -21,6 +21,10 @@ import {
 import { createHomepageAnchorId } from '@/lib/homeAnchors'
 import { LATEST_NEWS_HEADING } from '@/lib/homeHeadings'
 import { getCachedLatestNewsPosts } from '@/lib/cachedPostSelections'
+import {
+  buildHomepageFaqSchema,
+  extractVisibleHomepageFaqs,
+} from '@/lib/homeFaqs'
 
 import Sidebar from '@/components/layout/Sidebar'
 import LoadingSpinner from '@/components/ui/LoadingSpinner'
@@ -94,6 +98,8 @@ export default async function HomePage() {
     isPartOf: { '@id': `${SITE_CONFIG.siteUrl}/#website` },
     dateModified: getSeoKarachiDayStartISO(),
   }
+  const visibleFaqs = extractVisibleHomepageFaqs(afterContent.html)
+  const faqSchema = buildHomepageFaqSchema(visibleFaqs, homeCanonical)
 
   return (
     <>
@@ -101,6 +107,12 @@ export default async function HomePage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(homepageSchema) }}
       />
+      {faqSchema ? (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(faqSchema) }}
+        />
+      ) : null}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-8">
           <article className="min-w-0">

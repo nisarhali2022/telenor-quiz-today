@@ -11,7 +11,12 @@ import {
 import Breadcrumbs from '@/components/navigation/Breadcrumbs'
 import { buildMetadata, getCmsMetadata } from '@/lib/seo'
 
-export async function getLegalPageMetadata({ slug, fallbackTitle, fallbackDescription }) {
+export async function getLegalPageMetadata({
+  slug,
+  fallbackTitle,
+  fallbackDescription,
+  robots: robotsOverride,
+}) {
   const page = await getPageBySlug(slug)
   const cmsMetadata = getCmsMetadata(page)
   const title = toPlainText(page?.yoast_head_json?.title || page?.title?.rendered || fallbackTitle)
@@ -27,7 +32,7 @@ export async function getLegalPageMetadata({ slug, fallbackTitle, fallbackDescri
     path: `/${slug}`,
     image: cmsMetadata.image,
     canonicalUrl: cmsMetadata.canonicalUrl,
-    robots: cmsMetadata.robots || { index: true, follow: true },
+    robots: robotsOverride || cmsMetadata.robots || { index: true, follow: true },
     absoluteTitle: Boolean(page?.yoast_head_json?.title),
   })
 }

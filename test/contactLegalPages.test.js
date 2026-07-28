@@ -57,7 +57,7 @@ test('custom CMS pages use the clean legal-page layout while category archives r
   assert.match(route, /showLastUpdated=\{false\}/)
   assert.match(route, /type: 'website'/)
   assert.doesNotMatch(route, /PostMeta|FeaturedImage|TableOfContents|AdInArticle|ShareButtons/)
-  assert.match(route, /<PostGrid posts=\{posts\}/)
+  assert.match(route, /<CategoryArchiveLayout posts=\{posts\}/)
   assert.match(route, /<Sidebar \/>/)
 })
 
