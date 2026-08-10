@@ -8,16 +8,16 @@ import {
   isAuthorizedCronRequest,
 } from '../lib/homepageFreshness.js'
 
-test('homepage keeps visible Karachi dates separate from six-hour-ahead SEO dates', () => {
-  const beforeMidnight = new Date('2026-07-16T14:00:00Z') // 19:00 PKT
-  assert.deepEqual(getHomepageFreshnessSummary(beforeMidnight), {
+test('homepage keeps visible Karachi dates separate from two-hour-ahead SEO dates', () => {
+  const seoSwitch = new Date('2026-07-16T17:00:00Z') // 22:00 PKT
+  assert.deepEqual(getHomepageFreshnessSummary(seoSwitch), {
     visibleKarachiDate: '2026-07-16',
     seoKarachiDate: '2026-07-17',
-    timestamp: '2026-07-16T14:00:00.000Z',
+    timestamp: '2026-07-16T17:00:00.000Z',
   })
 })
 
-test('homepage HTML uses the visible date while SEO metadata remains six hours ahead', () => {
+test('homepage HTML uses the visible date while SEO metadata remains two hours ahead', () => {
   const page = readFileSync('app/page.jsx', 'utf8')
 
   assert.match(page, /const visibleDateLabel = getKarachiDateLabel\(\)/)
@@ -37,6 +37,7 @@ test('both protected homepage cron routes revalidate the same paths', () => {
   const midnight = readFileSync('app/api/cron/midnight/route.js', 'utf8')
   const seoRefresh = readFileSync('app/api/cron/seo-refresh/route.js', 'utf8')
   const vercel = readFileSync('vercel.json', 'utf8')
+  const cronConfiguration = JSON.parse(vercel).crons
   const request = { headers: new Headers({ authorization: 'Bearer correct-secret' }) }
 
   assert.deepEqual(HOMEPAGE_FRESHNESS_PATHS, ['/', '/sitemap_index.xml', '/page-sitemap.xml'])
@@ -46,4 +47,8 @@ test('both protected homepage cron routes revalidate the same paths', () => {
   assert.match(seoRefresh, /seo-date-refresh/)
   assert.match(vercel, /"path": "\/api\/cron\/seo-refresh"/)
   assert.match(vercel, /"path": "\/api\/cron\/midnight"/)
+  assert.deepEqual(cronConfiguration, [
+    { path: '/api/cron/seo-refresh', schedule: '0 17 * * *' },
+    { path: '/api/cron/midnight', schedule: '0 19 * * *' },
+  ])
 })
