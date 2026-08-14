@@ -351,7 +351,7 @@ This v2 report is also historical. Current implementation status:
 - AdSense uses one global `lazyOnload` script, eager top placement, and lazy
   lower placements with early viewport loading.
 - Duplicate AdSense push errors are guarded in `AdSenseUnit`.
-- Homepage SEO date and sitemap freshness now revalidate two hours before the
+- Homepage SEO date and sitemap freshness now revalidate three hours before the
   visible H1 date.
 - Homepage quiz options use a static 2x2 CSS grid and 16px text, avoiding
   additional client JavaScript.

@@ -124,7 +124,7 @@ The homepage:
 6. Renders six Latest News cards.
 7. Renders the remaining CMS homepage content.
 
-SEO metadata uses the two-hour-ahead SEO Karachi date, while visible homepage
+SEO metadata uses the three-hour-ahead SEO Karachi date, while visible homepage
 content uses the actual current Karachi date.
 
 ### Posts and Categories

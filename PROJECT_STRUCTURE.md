@@ -45,7 +45,7 @@ runtime code.
 | `/category-sitemap.xml` | `app/category-sitemap.xml/route.js` | CMS content index | Categories sitemap |
 | `/api/revalidate` | `app/api/revalidate/route.js` | Next cache API | CMS webhook revalidation |
 | `/api/cron/midnight` | `app/api/cron/midnight/route.js` | Next cache API | Visible date refresh |
-| `/api/cron/seo-refresh` | `app/api/cron/seo-refresh/route.js` | Next cache API | Two-hour SEO date refresh |
+| `/api/cron/seo-refresh` | `app/api/cron/seo-refresh/route.js` | Next cache API | Three-hour SEO date refresh |
 
 Redirect aliases:
 
@@ -180,12 +180,12 @@ schema, and sitemaps.
 | `lib/seo.js` | Metadata, strict same-site canonical URLs, CMS metadata overrides |
 | `lib/schema.js` | Safe JSON-LD serialization |
 | `lib/sitemap.js` | CMS sitemap items, redirect exclusions, XML rendering |
-| `lib/date.js` | Karachi visible date and two-hour SEO date helpers |
+| `lib/date.js` | Karachi visible date and three-hour SEO date helpers |
 | `lib/redirects.js` | Redirect-source path normalization for sitemaps |
 | `lib/robots.js` | CMS robots rules with one official sitemap declaration |
 | `lib/utils.js` | Text, dates, excerpts, CMS links, images, authors, categories |
 
-The homepage sitemap `lastmod` uses the two-hour SEO freshness date. Other
+The homepage sitemap `lastmod` uses the three-hour SEO freshness date. Other
 content sitemap dates come from CMS `updatedAt` values.
 
 ## 8. API Contracts
@@ -228,7 +228,7 @@ Refreshes homepage/date sitemap paths at midnight Karachi time.
 
 ### `GET /api/cron/seo-refresh`
 
-Requires the same cron secret and refreshes the same paths for the two-hour
+Requires the same cron secret and refreshes the same paths for the three-hour
 early SEO date update.
 
 ## 9. Environment

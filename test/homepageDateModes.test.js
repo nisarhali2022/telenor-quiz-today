@@ -8,16 +8,16 @@ import {
   isAuthorizedCronRequest,
 } from '../lib/homepageFreshness.js'
 
-test('homepage keeps visible Karachi dates separate from two-hour-ahead SEO dates', () => {
-  const seoSwitch = new Date('2026-07-16T17:00:00Z') // 22:00 PKT
+test('homepage keeps visible Karachi dates separate from three-hour-ahead SEO dates', () => {
+  const seoSwitch = new Date('2026-07-16T16:00:00Z') // 21:00 PKT
   assert.deepEqual(getHomepageFreshnessSummary(seoSwitch), {
     visibleKarachiDate: '2026-07-16',
     seoKarachiDate: '2026-07-17',
-    timestamp: '2026-07-16T17:00:00.000Z',
+    timestamp: '2026-07-16T16:00:00.000Z',
   })
 })
 
-test('homepage HTML uses the visible date while SEO metadata remains two hours ahead', () => {
+test('homepage HTML uses the visible date while SEO metadata remains three hours ahead', () => {
   const page = readFileSync('app/page.jsx', 'utf8')
 
   assert.match(page, /const visibleDateLabel = getKarachiDateLabel\(\)/)
@@ -48,7 +48,7 @@ test('both protected homepage cron routes revalidate the same paths', () => {
   assert.match(vercel, /"path": "\/api\/cron\/seo-refresh"/)
   assert.match(vercel, /"path": "\/api\/cron\/midnight"/)
   assert.deepEqual(cronConfiguration, [
-    { path: '/api/cron/seo-refresh', schedule: '0 17 * * *' },
+    { path: '/api/cron/seo-refresh', schedule: '0 16 * * *' },
     { path: '/api/cron/midnight', schedule: '0 19 * * *' },
   ])
 })

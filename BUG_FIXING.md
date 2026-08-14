@@ -147,7 +147,7 @@ provided public paths or safe defaults, and revalidates the `cms` tag.
 **Status:** Resolved.
 
 Homepage visible dates use the current Karachi date. Homepage SEO metadata and
-sitemap freshness use the two-hour-ahead SEO date. Cron endpoints refresh the
+sitemap freshness use the three-hour-ahead SEO date. Cron endpoints refresh the
 same homepage/sitemap paths for both modes.
 
 ### FIX-10: AdSense safety
