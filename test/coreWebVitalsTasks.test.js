@@ -15,7 +15,7 @@ test('table of contents uses native disclosure without client state', () => {
   assert.doesNotMatch(source, /['"]use client['"]|useState|onClick/)
 })
 
-test('homepage defers only the CMS content after Latest News', () => {
+test('homepage defers the CMS content after the quiz without a Latest News block', () => {
   const source = read('app/page.jsx')
 
   assert.match(
@@ -24,7 +24,7 @@ test('homepage defers only the CMS content after Latest News', () => {
   )
   assert.doesNotMatch(
     source,
-    /<LatestNewsGrid[^>]*className="[^"]*render-deferred/
+    /LatestNewsGrid|LATEST_NEWS_HEADING|getLatestPostCards/
   )
 })
 

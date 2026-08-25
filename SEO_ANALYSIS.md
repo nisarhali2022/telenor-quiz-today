@@ -37,7 +37,8 @@ the Supabase CMS adapter.
   sitemap output.
 - CMS redirects are compiled at build time and cannot point to another domain.
 - CMS robots output always contains one official non-www sitemap declaration.
-- Homepage Latest News avoids duplicate imported "Latest News" headings.
+- The retired CMS-authored Latest News heading and CTA are removed from the
+  public homepage, and no news-grid TOC entry is generated.
 - Editor headings receive stable unique anchors for TOC links.
 
 ## 3. Current Technical SEO Architecture

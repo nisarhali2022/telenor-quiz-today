@@ -24,7 +24,7 @@ runtime code.
 
 | URL | File | Main data source | Output |
 | --- | --- | --- | --- |
-| `/` | `app/page.jsx` | `getHomeTemplate`, `getCurrentQuiz`, `getLatestPostCards` | CMS homepage, quiz, latest news |
+| `/` | `app/page.jsx` | `getHomeTemplate`, `getCurrentQuiz` | CMS homepage and quiz |
 | `/blog` | `app/blog/page.jsx` | `getPosts` | Blog archive |
 | `/search?q=...` | `app/search/page.jsx` | `searchPosts` | Search results |
 | `/<slug>` | `app/[slug]/page.jsx` | category lookup, then CMS page/template lookup | Category archive or page |
@@ -115,15 +115,15 @@ their exact application-owned destination.
 
 | File | Responsibility |
 | --- | --- |
-| `app/page.jsx` | Loads home template, quiz, news pool, metadata, JSON-LD |
+| `app/page.jsx` | Loads home template and quiz, then renders metadata and JSON-LD |
 | `lib/homeContent.js` | Splits CMS homepage HTML around quiz heading and adds TOC anchors |
 | `components/home/QuizAnswerCards.jsx` | Quiz fallback and form-like answer cards |
-| `components/home/LatestNewsGrid.jsx` | Renders two newest posts plus four server-selected cards |
 | `components/posts/TableOfContents.jsx` | Native `details`/`summary` TOC |
-| `lib/cachedPostSelections.js` | Hourly CMS-tagged Latest News and Popular Posts selections |
+| `lib/cachedPostSelections.js` | Hourly CMS-tagged Popular Posts selection for the sidebar |
 
 Homepage content is CMS-owned, not hardcoded React section copy. The app still
-controls the quiz card layout, TOC insertion, and Latest News card rendering.
+controls the quiz card layout and TOC insertion. The retired CMS Latest News
+heading and CTA are filtered out during public rendering.
 
 ## 5. Post and Archive Components
 

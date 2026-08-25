@@ -54,7 +54,6 @@ The app still controls:
 - Date token replacement.
 - TOC anchor insertion.
 - Quiz card rendering.
-- Latest News rendering.
 - Sidebar rendering.
 
 The previous app-owned hardcoded homepage copy has been replaced by CMS-owned
@@ -85,13 +84,14 @@ The quiz UI still has:
 `QuizAnswerCards` renders a visible unavailable message when no quiz questions
 are returned. The homepage no longer leaves an empty quiz area.
 
-### FIX-02: Homepage Latest News behavior
+### FIX-02: Homepage Latest News removal
 
 **Status:** Resolved.
 
-Latest News loads a 30-post pool. The first two cards stay as the newest posts,
-and four additional cards are selected from the remaining pool without
-duplicates.
+The homepage no longer fetches a post pool or renders the Latest News heading
+and six-card grid. The old CMS-authored Latest News heading and CTA are still
+filtered out so no orphan block appears. Sidebar Recent and Popular Posts are
+unchanged.
 
 ### FIX-03: Sidebar post behavior
 

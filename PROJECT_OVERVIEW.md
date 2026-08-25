@@ -59,8 +59,8 @@ post archives. That does not mean WordPress is still used.
 - CMS-managed homepage template content with `{date}` token replacement.
 - Current quiz loaded from Supabase CMS with a visible fallback when missing.
 - Homepage table of contents generated from editor-authored H1-H4 headings.
-- Latest News section loads a 30-post pool, keeps the two newest posts fixed,
-  and uses an hourly CMS-tagged server cache for four older selections.
+- The homepage no longer fetches or renders a Latest News card grid; Recent and
+  Popular Posts remain available in the sidebar.
 - The table of contents uses native `details`/`summary` disclosure without
   client hydration.
 - Blog, category, author, and search archives.
@@ -111,7 +111,6 @@ domain must match the hostname in `SITE_CONFIG.siteUrl`.
 ```text
 getHomeTemplate()
 getCurrentQuiz()
-getLatestPostCards(30)
 ```
 
 The homepage:
@@ -119,10 +118,9 @@ The homepage:
 1. Reads CMS template key `home`.
 2. Replaces `{date}` with the visible Karachi date.
 3. Splits editor content at the "Today Telenor Answer" heading.
-4. Builds a TOC from the editor headings plus the Latest News heading.
+4. Builds a TOC from the editor headings.
 5. Renders quiz cards from `getCurrentQuiz()`.
-6. Renders six Latest News cards.
-7. Renders the remaining CMS homepage content.
+6. Renders the remaining CMS homepage content directly after the quiz.
 
 SEO metadata uses the three-hour-ahead SEO Karachi date, while visible homepage
 content uses the actual current Karachi date.
@@ -258,10 +256,10 @@ remain unchanged for metadata, schema, and sitemaps.
 
 The same local performance pass also:
 
-- Defers CMS homepage content rendered after Latest News.
-- Moves Latest News and Popular Posts randomization into hourly server caches.
+- Defers CMS homepage content rendered after the quiz.
+- Keeps Popular Posts randomization in an hourly server cache.
 - Removes the TOC client-state boundary.
 - Removes one render-only homepage root wrapper.
 
-Local verification passed with 93 tests, lint, and a production build. Fresh
+Local verification passed with 102 tests, lint, and a production build. Fresh
 production PageSpeed and real-device results are still required.

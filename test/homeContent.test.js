@@ -40,7 +40,7 @@ test('editor headings receive stable unique anchors for the homepage table of co
   )
 })
 
-test('the old leading Latest News heading and link are not rendered twice', () => {
+test('the retired leading Latest News heading and link are removed', () => {
   const content = '<p><br></p><h2>Latest News</h2><p>👉 Explore Today Top News &amp; Blog – Click Here</p><h2>What is the Telenor Daily Quiz?</h2>'
 
   assert.equal(

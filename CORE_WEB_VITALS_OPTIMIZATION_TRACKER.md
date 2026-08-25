@@ -85,7 +85,7 @@ the production deployment changes before Task 6 begins.
 1. Task 6: Add Responsive Supabase Image Variants.
 2. Task 1: Defer Below-the-Fold Rendering.
 3. Task 2: Convert TOC to Native Disclosure.
-4. Task 3: Move Random Post Selection to Server Cache.
+4. Task 3: Move Sidebar Popular Posts Selection to Server Cache.
 5. Task 8: Reduce Homepage DOM and Style Cost.
 
 The excluded tasks from the source tracker are intentionally not reproduced in
@@ -101,7 +101,7 @@ Priority: `High`
 
 - `styles/globals.css` already defines `.render-deferred` with
   `content-visibility: auto`.
-- The current homepage's CMS-authored content after Latest News is rendered by
+- The current homepage's CMS-authored content after the quiz is rendered by
   `app/page.jsx` without that class.
 - Older `QuizInfoSections` code is not the current source of the CMS homepage
   body and must not be used as evidence that this task is complete.
@@ -109,8 +109,7 @@ Priority: `High`
 
 ### Required Changes
 
-- Apply deferred rendering to the actual CMS content rendered after Latest
-  News.
+- Apply deferred rendering to the actual CMS content rendered after the quiz.
 - Keep the content in server-rendered HTML. Do not lazy-fetch or remove it.
 - Preserve all heading IDs, TOC links, fixed-header offsets, and direct URL
   fragments.
@@ -130,7 +129,7 @@ Priority: `High`
 - Lower homepage content remains present in page source.
 - TOC links reveal and scroll to every deferred heading correctly.
 - Scrolling produces no obvious layout jump.
-- Homepage quiz, Latest News, sidebar, ads, metadata, and schema are unchanged.
+- Homepage quiz, sidebar, ads, metadata, and schema are unchanged.
 - Automated checks and production measurement pass.
 
 ### Implementation Record
@@ -211,7 +210,7 @@ Final status: Implemented Locally; deployment measurement pending
 Notes: TOC now renders as native disclosure in the server bundle.
 ```
 
-## Task 3: Move Random Post Selection to Server Cache
+## Task 3: Move Sidebar Popular Posts Selection to Server Cache
 
 Status: `Implemented Locally`
 
@@ -219,36 +218,28 @@ Priority: `Medium`
 
 ### Current Evidence
 
-- `LatestNewsGrid` uses `useEffect` and `useState` to randomize cards after
-  hydration.
-- `PopularPosts` also randomizes its list after hydration.
-- This can replace server-rendered cards after page load and cause avoidable
-  hydration, image, and visual instability.
-- Recent Posts already renders the newest five posts on the server and should
-  remain newest-first.
+- The homepage Latest News grid was retired on 2026-08-25 and no longer adds a
+  post fetch, image grid, or client hydration to the homepage.
+- Popular Posts uses a one-hour CMS-tagged server cache.
+- Recent Posts renders the newest five posts on the server.
 
 ### Required Changes
 
-- Keep the newest two Latest News posts fixed.
-- Select four unique older posts on the server.
-- Keep that selection stable until the applicable cache regenerates.
 - Keep Recent Posts as the newest five posts.
 - Select Popular Posts on the server and keep the selection stable until its
   cache regenerates.
-- Refresh server selections through the existing CMS cache tag and signed
+- Refresh the server selection through the existing CMS cache tag and signed
   revalidation flow.
-- Remove the client effects and state used only for random post selection.
+- Keep the post widgets free of client-only randomization effects.
 
 ### Expected Impact
 
 - Reduce client hydration and first-party JavaScript.
-- Prevent cards and image requests from changing immediately after hydration.
+- Prevent sidebar cards from changing immediately after hydration.
 - Improve visual stability and make cached responses deterministic.
 
 ### Acceptance Criteria
 
-- Latest News always contains the newest two posts first.
-- Its remaining four posts are unique and exclude the newest two.
 - Recent Posts always contains the newest five posts.
 - Popular Posts contains unique server-selected posts.
 - Repeated requests during the same cache period return the same selections.
@@ -274,8 +265,9 @@ Before Lighthouse metrics: Performance 83; LCP 3.2s; TBT 400ms
 After Lighthouse metrics:
 Observed regressions: None in local automated verification
 Final status: Implemented Locally; deployment measurement pending
-Notes: Latest News and Popular Posts use one-hour caches tagged with cms and
-  placement-specific tags. Recent Posts remains newest-first.
+Notes: The original implementation also cached homepage Latest News. That
+  homepage section was retired on 2026-08-25. Popular Posts retains its
+  one-hour CMS-tagged cache, and Recent Posts remains newest-first.
 ```
 
 ## Task 6: Add Responsive Supabase Image Variants
@@ -301,7 +293,7 @@ Priority: `Highest`
 | Usage | Approximate width | Intended delivery |
 | --- | ---: | --- |
 | Sidebar thumbnail | 160px | Small responsive thumbnail |
-| Desktop card | 400px | Latest News and archive cards |
+| Desktop card | 400px | Archive and related-post cards |
 | Mobile card | 640px | Full-width mobile cards |
 | Article featured image | 1200px | Main article/page image |
 
@@ -345,7 +337,7 @@ Status: Implemented Locally
 Approval date: 2026-07-24
 Implementation date: 2026-07-24
 Files changed: lib/supabaseImage.js, components/ui/SupabaseImage.jsx,
-  Latest News/Recent Posts/FeaturedImage components, related tests
+  card/Recent Posts/FeaturedImage components, related tests
 Tests added: URL conversion, clamping, responsive source sets, non-CMS safety,
   and component integration
 Test result: 93/93 tests passed; lint passed; production build passed
@@ -372,7 +364,7 @@ Priority: `Low`
 ### Current Evidence
 
 - The homepage contains some structural wrappers around the page, article,
-  CMS content, quiz, Latest News, and sidebar.
+  CMS content, quiz, and sidebar.
 - Some wrappers are required for layout, typography,
   `dangerouslySetInnerHTML`, grid behavior, or deferred rendering.
 - Removing content or collapsing sections would introduce SEO, TOC, and mobile
@@ -386,7 +378,7 @@ Priority: `Low`
 - Preserve CMS content containers required for homepage typography and HTML
   rendering.
 - Preserve section boundaries needed by IDs, TOC anchors, ads, the quiz,
-  Latest News, sidebar layout, and deferred rendering.
+  sidebar layout, and deferred rendering.
 - Do not hide, collapse, shorten, or delete informational content.
 
 ### Expected Impact
@@ -398,7 +390,7 @@ Priority: `Low`
 
 - Homepage wording and heading hierarchy remain unchanged.
 - The TOC contains the same valid targets.
-- Quiz, Latest News, sidebar, ads, schema, metadata, and responsive layout are
+- Quiz, sidebar, ads, schema, metadata, and responsive layout are
   unchanged.
 - No meaningful semantic or styling wrapper is removed.
 - A DOM comparison confirms only approved render-only nodes were removed.
@@ -452,7 +444,7 @@ After deployment:
 5. Record Performance, FCP, LCP, TBT, INP when available, CLS, TTFB, and Speed
    Index.
 6. Test the homepage on a real mobile device.
-7. Verify quiz cards, TOC disclosure and anchors, Latest News, sidebar posts,
+7. Verify quiz cards, TOC disclosure and anchors, sidebar posts,
    media, navigation, schema, sitemap output, and CMS revalidation.
 8. Record any analytics, advertising, SEO, or layout regression.
 9. Complete and review the task record before approving the next task.

@@ -10,25 +10,14 @@ function read(relativePath) {
   return fs.readFileSync(path.join(root, relativePath), 'utf8')
 }
 
-test('homepage loads a 30-post pool and displays six Latest News cards', () => {
+test('homepage does not fetch or render the retired Latest News cards', () => {
   const source = read('app/page.jsx')
 
-  assert.match(source, /getLatestPostCards\(30\)/)
-  assert.match(source, /getCachedLatestNewsPosts\(newsPosts \|\| \[\], 6\)/)
-  assert.match(source, /<LatestNewsGrid posts=\{selectedNewsPosts\} limit=\{6\}/)
-})
-
-test('homepage Latest News uses a lead, stacked standard cards, and three bottom cards', () => {
-  const source = read('components/home/LatestNewsGrid.jsx')
-
-  assert.match(source, /const leadPost = visiblePosts\[0\]/)
-  assert.match(source, /const sidePosts = visiblePosts\.slice\(1, 3\)/)
-  assert.match(source, /const bottomPosts = visiblePosts\.slice\(3, 6\)/)
-  assert.match(source, /className="lg:col-span-2"/)
-  assert.match(source, /lg:grid-rows-2/)
-  assert.match(source, /lg:grid-cols-3/)
-  assert.doesNotMatch(source, /variant="compact"/)
-  assert.doesNotMatch(source, /lg:grid-cols-\[120px_minmax\(0,1fr\)\]/)
+  assert.doesNotMatch(
+    source,
+    /getLatestPostCards|getCachedLatestNewsPosts|LatestNewsGrid|LATEST_NEWS_HEADING/
+  )
+  assert.match(source, /removeInitialDuplicateLatestNews\(afterHtml\)/)
 })
 
 test('sidebar keeps the five newest posts separate from rotating Popular Posts', () => {
@@ -44,16 +33,15 @@ test('sidebar keeps the five newest posts separate from rotating Popular Posts',
 })
 
 test('post widgets render server-selected posts without client hydration', () => {
-  const latestNews = read('components/home/LatestNewsGrid.jsx')
   const recentPosts = read('components/widgets/RecentPosts.jsx')
   const popularPosts = read('components/widgets/PopularPosts.jsx')
   const cachedSelections = read('lib/cachedPostSelections.js')
 
-  for (const source of [latestNews, recentPosts, popularPosts]) {
+  for (const source of [recentPosts, popularPosts]) {
     assert.doesNotMatch(source, /['"]use client['"]/)
     assert.doesNotMatch(source, /useEffect|useState/)
   }
   assert.match(cachedSelections, /unstable_cache/)
-  assert.match(cachedSelections, /tags: \['cms', 'latest-news-selection'\]/)
   assert.match(cachedSelections, /tags: \['cms', 'sidebar-post-selection'\]/)
+  assert.doesNotMatch(cachedSelections, /latest-news-selection|getCachedLatestNewsPosts/)
 })
