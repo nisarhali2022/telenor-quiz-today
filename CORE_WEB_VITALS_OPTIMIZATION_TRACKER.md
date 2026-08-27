@@ -45,9 +45,20 @@ Blocked
 | Hosting | Vercel |
 | CMS caching | Next.js fetch cache, 300-second revalidation, and CMS cache tags |
 | Page caching | Route-level revalidation, including one-hour homepage revalidation |
+| Homepage layout | Centered responsive article, maximum 900px; no sidebar widgets |
 | CMS media | Direct public Supabase Storage URLs |
 | Image safety | Remote CMS images bypass Vercel `/_next/image` to avoid previous 402 responses |
 | Revalidation | Signed CMS webhook plus protected scheduled refresh routes |
+
+### Homepage layout update - 2026-08-28
+
+The homepage sidebar and two-column grid were removed. The article is centered
+at a maximum of 900px with 16px/24px/32px outer gutters at the existing
+mobile/`sm`/`lg` breakpoints. Sidebar-specific post/category reads no longer run
+on the homepage. Other routes retain the shared sidebar and its cached Popular
+Posts selection. CMS content, quiz cards, TOC, deferred content, SEO, ads, and
+analytics remain unchanged. Production CWV improvements have not been measured;
+the historical baseline and task measurements below are not new results.
 
 ## Production Baseline
 

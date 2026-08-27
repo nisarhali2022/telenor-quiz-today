@@ -20,7 +20,28 @@ test('homepage does not fetch or render the retired Latest News cards', () => {
   assert.match(source, /removeInitialDuplicateLatestNews\(afterHtml\)/)
 })
 
-test('sidebar keeps the five newest posts separate from rotating Popular Posts', () => {
+test('homepage does not render or fetch sidebar widgets', () => {
+  const source = read('app/page.jsx')
+
+  assert.doesNotMatch(
+    source,
+    /Sidebar|RecentPosts|PopularPosts|CategoryList|Suspense|LoadingSpinner|getLatestPosts|getCategories|getCachedPopularPosts/
+  )
+  assert.match(source, /getHomeTemplate\(\)/)
+  assert.match(source, /getCurrentQuiz\(\)/)
+})
+
+test('other page types retain their shared sidebar', () => {
+  for (const route of [
+    'app/blog/page.jsx',
+    'app/[slug]/page.jsx',
+    'app/[slug]/[post_slug]/page.jsx',
+  ]) {
+    assert.match(read(route), /<Sidebar\b/, route)
+  }
+})
+
+test('shared sidebar keeps the five newest posts separate from rotating Popular Posts', () => {
   const source = read('components/layout/Sidebar.jsx')
 
   assert.match(source, /const POST_CANDIDATE_LIMIT = 30/)

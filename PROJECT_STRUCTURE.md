@@ -1,6 +1,6 @@
 # Telenor Quiz Project Structure
 
-Last updated: 2026-07-23
+Last updated: 2026-08-28
 
 ## 1. Top-Level Structure
 
@@ -24,7 +24,7 @@ runtime code.
 
 | URL | File | Main data source | Output |
 | --- | --- | --- | --- |
-| `/` | `app/page.jsx` | `getHomeTemplate`, `getCurrentQuiz` | CMS homepage and quiz |
+| `/` | `app/page.jsx` | `getHomeTemplate`, `getCurrentQuiz` | Centered 900px CMS homepage and quiz, no sidebar |
 | `/blog` | `app/blog/page.jsx` | `getPosts` | Blog archive |
 | `/search?q=...` | `app/search/page.jsx` | `searchPosts` | Search results |
 | `/<slug>` | `app/[slug]/page.jsx` | category lookup, then CMS page/template lookup | Category archive or page |
@@ -115,15 +115,19 @@ their exact application-owned destination.
 
 | File | Responsibility |
 | --- | --- |
-| `app/page.jsx` | Loads home template and quiz, then renders metadata and JSON-LD |
+| `app/page.jsx` | Loads home template and quiz, renders a centered 900px article, metadata, and JSON-LD |
 | `lib/homeContent.js` | Splits CMS homepage HTML around quiz heading and adds TOC anchors |
 | `components/home/QuizAnswerCards.jsx` | Quiz fallback and form-like answer cards |
 | `components/posts/TableOfContents.jsx` | Native `details`/`summary` TOC |
-| `lib/cachedPostSelections.js` | Hourly CMS-tagged Popular Posts selection for the sidebar |
 
 Homepage content is CMS-owned, not hardcoded React section copy. The app still
 controls the quiz card layout and TOC insertion. The retired CMS Latest News
 heading and CTA are filtered out during public rendering.
+
+The homepage no longer imports Sidebar, Suspense, or its loading fallback. A
+single article replaces the two-column grid. Its maximum reading width is
+900px; mobile/tablet sizes shrink to fit with 16px/24px outer gutters, increasing
+to 32px from `lg`. The root layout and shared header/footer are not narrowed.
 
 ## 5. Post and Archive Components
 
@@ -151,6 +155,11 @@ valid.
 - Loads AdSense only when CMS site settings enable it and provide a valid
   publisher ID.
 - Wraps the app in `AdSenseProvider`.
+
+The shared `components/layout/Sidebar.jsx` remains on existing non-homepage
+routes. It fetches post candidates and categories and uses
+`lib/cachedPostSelections.js` for hourly CMS-tagged Popular Posts selection.
+Removing it from the homepage does not remove these components or helpers.
 
 Ad components:
 

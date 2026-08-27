@@ -1,6 +1,6 @@
 # Bug Fixing and Change Log
 
-Last updated: 2026-07-23
+Last updated: 2026-08-28
 
 ## 1. Current Status
 
@@ -54,7 +54,7 @@ The app still controls:
 - Date token replacement.
 - TOC anchor insertion.
 - Quiz card rendering.
-- Sidebar rendering.
+- Homepage layout (now a centered 900px reading column without a sidebar).
 
 The previous app-owned hardcoded homepage copy has been replaced by CMS-owned
 HTML content.
@@ -90,8 +90,33 @@ are returned. The homepage no longer leaves an empty quiz area.
 
 The homepage no longer fetches a post pool or renders the Latest News heading
 and six-card grid. The old CMS-authored Latest News heading and CTA are still
-filtered out so no orphan block appears. Sidebar Recent and Popular Posts are
-unchanged.
+filtered out so no orphan block appears. Shared sidebar widgets remain
+unchanged on other routes; the homepage sidebar was subsequently removed.
+
+### Homepage sidebar removal and centered layout - 2026-08-28
+
+Recent Posts, Popular Posts, and Categories are no longer rendered on the
+homepage at any screen size. The sidebar grid and its Suspense/loading
+fallback were removed, along with their unused imports. Sidebar-specific
+post/category reads no longer run as part of homepage rendering.
+
+The homepage article is centered with a 900px maximum width and responsive
+outer gutters: 16px on mobile, 24px from `sm`, and 32px from `lg`. Shared
+sidebars on other routes, header/footer widths, CMS content, quiz cards, TOC,
+FAQ schema, SEO dates, ads, analytics, and revalidation are unchanged.
+
+Regression coverage checks the centered layout, removed homepage sidebar
+dependencies, and retained sidebars on blog, category, and article routes.
+Author pages keep their existing sidebar-free layout.
+
+Local verification on 2026-08-28: all 104 tests, lint, production build, and
+`git diff --check` passed. Browser checks at 1440px, 768px, and 375px confirmed
+a centered 900px desktop article, responsive gutters, and no horizontal
+overflow. All 24 TOC links have matching IDs; a TOC click and direct hash
+navigation reached the Steps section below the fixed header. All four CMS
+images loaded and fit the mobile column. The blog still rendered its sidebar.
+No homepage tables were present in the current CMS content for browser testing.
+These checks used the local production build; deployment review remains pending.
 
 ### FIX-03: Sidebar post behavior
 

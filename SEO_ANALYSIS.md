@@ -1,6 +1,6 @@
 # SEO Analysis
 
-Last updated: 2026-07-23
+Last updated: 2026-08-28
 
 ## 1. Current Audit Scope
 
@@ -111,6 +111,12 @@ Current performance positives:
 - `next/font` self-hosts Inter after build.
 - Header/menu client behavior is small and isolated.
 - Long homepage content uses CSS/content styling designed for readability.
+- The homepage reading column is centered at a maximum of 900px with responsive
+  gutters. Recent Posts, Popular Posts, and Categories no longer render there,
+  removing their homepage widget markup and sidebar-specific CMS reads.
+  Other routes keep their shared sidebars. This layout change does not alter
+  homepage copy, metadata, FAQ schema, dates, ads, or analytics, and is not a
+  demonstrated fix for the Search Console traffic decline.
 - Images use local assets and Supabase remote image patterns.
 - AdSense is CMS-controlled and does not load when disabled.
 

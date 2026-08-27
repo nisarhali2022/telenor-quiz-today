@@ -1,6 +1,6 @@
 # Telenor Quiz Project Overview
 
-Last updated: 2026-07-23
+Last updated: 2026-08-28
 
 ## 1. Purpose
 
@@ -59,8 +59,9 @@ post archives. That does not mean WordPress is still used.
 - CMS-managed homepage template content with `{date}` token replacement.
 - Current quiz loaded from Supabase CMS with a visible fallback when missing.
 - Homepage table of contents generated from editor-authored H1-H4 headings.
-- The homepage no longer fetches or renders a Latest News card grid; Recent and
-  Popular Posts remain available in the sidebar.
+- The homepage uses a centered, responsive reading column capped at 900px,
+  without a Latest News grid or sidebar widgets. Recent Posts, Popular Posts,
+  and Categories remain in shared sidebars on other routes.
 - The table of contents uses native `details`/`summary` disclosure without
   client hydration.
 - Blog, category, author, and search archives.
@@ -121,6 +122,12 @@ The homepage:
 4. Builds a TOC from the editor headings.
 5. Renders quiz cards from `getCurrentQuiz()`.
 6. Renders the remaining CMS homepage content directly after the quiz.
+
+The article uses `w-full max-w-[900px] mx-auto min-w-0`, with outer horizontal
+padding of 16px on mobile, 24px from `sm`, and 32px from `lg`. It does not mount
+the shared Sidebar, so its sidebar-specific post/category requests no longer
+run on the homepage. Header/footer widths, content, quiz behavior, and tracking
+are unchanged.
 
 SEO metadata uses the three-hour-ahead SEO Karachi date, while visible homepage
 content uses the actual current Karachi date.
