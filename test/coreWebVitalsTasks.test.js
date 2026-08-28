@@ -28,11 +28,12 @@ test('homepage defers the CMS content after the quiz without a Latest News block
   )
 })
 
-test('homepage root preserves a centered responsive article without a sidebar grid', () => {
+test('homepage root preserves the responsive article and sidebar grid', () => {
   const source = read('app/page.jsx')
 
   assert.match(source, /return \(\s*<>/)
-  assert.match(source, /<article className="w-full max-w-\[900px\] mx-auto min-w-0">/)
-  assert.match(source, /<div className="px-4 sm:px-6 lg:px-8 py-6">/)
-  assert.doesNotMatch(source, /lg:grid-cols-|max-w-7xl/)
+  assert.match(source, /<article className="min-w-0">/)
+  assert.match(source, /<div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">/)
+  assert.match(source, /grid grid-cols-1 lg:grid-cols-\[minmax\(0,1fr\)_320px\] gap-8/)
+  assert.doesNotMatch(source, /max-w-\[900px\]/)
 })

@@ -45,20 +45,28 @@ Blocked
 | Hosting | Vercel |
 | CMS caching | Next.js fetch cache, 300-second revalidation, and CMS cache tags |
 | Page caching | Route-level revalidation, including one-hour homepage revalidation |
-| Homepage layout | Centered responsive article, maximum 900px; no sidebar widgets |
+| Homepage layout | Centered max-w-7xl article/sidebar grid; 320px desktop sidebar, stacked below article on smaller screens |
 | CMS media | Direct public Supabase Storage URLs |
 | Image safety | Remote CMS images bypass Vercel `/_next/image` to avoid previous 402 responses |
 | Revalidation | Signed CMS webhook plus protected scheduled refresh routes |
 
-### Homepage layout update - 2026-08-28
+### Homepage sidebar restoration - 2026-08-28
 
-The homepage sidebar and two-column grid were removed. The article is centered
-at a maximum of 900px with 16px/24px/32px outer gutters at the existing
-mobile/`sm`/`lg` breakpoints. Sidebar-specific post/category reads no longer run
-on the homepage. Other routes retain the shared sidebar and its cached Popular
-Posts selection. CMS content, quiz cards, TOC, deferred content, SEO, ads, and
-analytics remain unchanged. Production CWV improvements have not been measured;
-the historical baseline and task measurements below are not new results.
+The earlier sidebar-free 900px layout is superseded. The homepage again mounts
+the shared Sidebar inside Suspense with its existing loading spinner. The
+centered `max-w-7xl` grid uses a flexible article, 320px sidebar, and 32px gap at
+`lg`; smaller screens stack the sidebar below the article. Responsive gutters
+remain 16px/24px/32px at mobile/`sm`/`lg`. Cached post/category reads, five Recent
+Posts, five server-selected Popular Posts, and Categories return to the homepage.
+The main Latest News section remains removed. CMS content, quiz, TOC, deferred
+content, SEO, ads, analytics, and other routes are unchanged. Local verification
+passed: 104 tests, lint, production build (with required network access), and
+`git diff --check`. Browser checks at 1440px, 768px, and 375px confirmed desktop
+columns, mobile/tablet stacking, and no horizontal overflow. Representative
+links from all three widgets worked, and the tested TOC target remained below
+the fixed header. Status: `Implemented Locally`. Deployment and production CWV
+review remain pending; the baseline below is historical, not a measurement of
+this restoration.
 
 ## Production Baseline
 

@@ -24,7 +24,7 @@ runtime code.
 
 | URL | File | Main data source | Output |
 | --- | --- | --- | --- |
-| `/` | `app/page.jsx` | `getHomeTemplate`, `getCurrentQuiz` | Centered 900px CMS homepage and quiz, no sidebar |
+| `/` | `app/page.jsx` | `getHomeTemplate`, `getCurrentQuiz`; shared Sidebar post/category reads | CMS homepage and quiz with responsive sidebar |
 | `/blog` | `app/blog/page.jsx` | `getPosts` | Blog archive |
 | `/search?q=...` | `app/search/page.jsx` | `searchPosts` | Search results |
 | `/<slug>` | `app/[slug]/page.jsx` | category lookup, then CMS page/template lookup | Category archive or page |
@@ -115,7 +115,7 @@ their exact application-owned destination.
 
 | File | Responsibility |
 | --- | --- |
-| `app/page.jsx` | Loads home template and quiz, renders a centered 900px article, metadata, and JSON-LD |
+| `app/page.jsx` | Loads home template and quiz, renders article/sidebar grid, metadata, and JSON-LD |
 | `lib/homeContent.js` | Splits CMS homepage HTML around quiz heading and adds TOC anchors |
 | `components/home/QuizAnswerCards.jsx` | Quiz fallback and form-like answer cards |
 | `components/posts/TableOfContents.jsx` | Native `details`/`summary` TOC |
@@ -124,10 +124,12 @@ Homepage content is CMS-owned, not hardcoded React section copy. The app still
 controls the quiz card layout and TOC insertion. The retired CMS Latest News
 heading and CTA are filtered out during public rendering.
 
-The homepage no longer imports Sidebar, Suspense, or its loading fallback. A
-single article replaces the two-column grid. Its maximum reading width is
-900px; mobile/tablet sizes shrink to fit with 16px/24px outer gutters, increasing
-to 32px from `lg`. The root layout and shared header/footer are not narrowed.
+The homepage imports the shared Sidebar and renders it inside Suspense with
+LoadingSpinner. A centered `max-w-7xl` container holds a one-column grid below
+`lg`, then `minmax(0,1fr) 320px` columns with a 32px gap on desktop. The article
+uses `min-w-0`; the sidebar follows it in document order and on smaller screens.
+Outer gutters remain 16px/24px/32px at mobile/`sm`/`lg`. The root layout and
+shared header/footer are unchanged. Latest News remains absent.
 
 ## 5. Post and Archive Components
 
@@ -156,10 +158,11 @@ valid.
   publisher ID.
 - Wraps the app in `AdSenseProvider`.
 
-The shared `components/layout/Sidebar.jsx` remains on existing non-homepage
-routes. It fetches post candidates and categories and uses
+The shared `components/layout/Sidebar.jsx` renders on the homepage and its
+existing non-homepage routes. It fetches post candidates and categories and uses
 `lib/cachedPostSelections.js` for hourly CMS-tagged Popular Posts selection.
-Removing it from the homepage does not remove these components or helpers.
+Recent Posts shows the five newest candidates; Popular Posts uses the remaining
+pool. The desktop sidebar keeps `lg:sticky lg:top-28` below the fixed header.
 
 Ad components:
 

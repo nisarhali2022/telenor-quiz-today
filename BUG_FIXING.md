@@ -54,7 +54,7 @@ The app still controls:
 - Date token replacement.
 - TOC anchor insertion.
 - Quiz card rendering.
-- Homepage layout (now a centered 900px reading column without a sidebar).
+- Homepage layout (responsive article and restored shared sidebar).
 
 The previous app-owned hardcoded homepage copy has been replaced by CMS-owned
 HTML content.
@@ -88,12 +88,39 @@ are returned. The homepage no longer leaves an empty quiz area.
 
 **Status:** Resolved.
 
-The homepage no longer fetches a post pool or renders the Latest News heading
+The homepage no longer fetches a Latest News post pool or renders its heading
 and six-card grid. The old CMS-authored Latest News heading and CTA are still
-filtered out so no orphan block appears. Shared sidebar widgets remain
-unchanged on other routes; the homepage sidebar was subsequently removed.
+filtered out so no orphan block appears. The restored shared sidebar performs
+its own cached post/category reads without reintroducing Latest News.
+
+### Homepage sidebar restored - 2026-08-28
+
+Recent Posts, Popular Posts, and Categories are restored through the existing
+Sidebar component, inside Suspense with a loading spinner. The homepage uses
+the previous centered `max-w-7xl` container, flexible article, 320px desktop
+sidebar, and 32px gap. Below `lg`, the sidebar follows the article. The sidebar
+retains its cached post selection, responsive images, and `lg:top-28` sticky
+offset. Header/footer, other routes, CMS content, quiz, TOC, FAQ schema, dates,
+ads, and tracking are unchanged. Latest News remains removed.
+
+Regression tests now assert the restored responsive grid and Suspense boundary,
+one sidebar instance, all three widgets, and the continued Latest News removal.
+Local verification: all 104 tests, lint, production build, and `git diff --check`
+passed. The build required network access for CMS configuration and fonts.
+Browser checks at 1440px confirmed an 864px article, 320px sidebar, and 32px
+gap; at 768px and 375px the sidebar stacked below the article without horizontal
+overflow. The sidebar contains five Recent Posts, five Popular Posts, and six
+current categories. One link from each widget opened its expected local post
+or category page, and those routes retained their sidebars. The homepage keeps
+one H1, five quiz cards, 24 valid TOC anchors, four loaded CMS content images,
+and no Latest News heading. A TOC click reached its heading below the fixed
+header. These checks used the local production build; deployment review remains
+pending.
 
 ### Homepage sidebar removal and centered layout - 2026-08-28
+
+Historical change, superseded by the sidebar restoration above. The following
+verification describes the earlier sidebar-free layout, not the current one.
 
 Recent Posts, Popular Posts, and Categories are no longer rendered on the
 homepage at any screen size. The sidebar grid and its Suspense/loading

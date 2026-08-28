@@ -59,9 +59,9 @@ post archives. That does not mean WordPress is still used.
 - CMS-managed homepage template content with `{date}` token replacement.
 - Current quiz loaded from Supabase CMS with a visible fallback when missing.
 - Homepage table of contents generated from editor-authored H1-H4 headings.
-- The homepage uses a centered, responsive reading column capped at 900px,
-  without a Latest News grid or sidebar widgets. Recent Posts, Popular Posts,
-  and Categories remain in shared sidebars on other routes.
+- The homepage uses a centered `max-w-7xl` container with a flexible article
+  and 320px desktop sidebar. Recent Posts, Popular Posts, and Categories stack
+  below the article on smaller screens. The Latest News grid remains removed.
 - The table of contents uses native `details`/`summary` disclosure without
   client hydration.
 - Blog, category, author, and search archives.
@@ -123,11 +123,14 @@ The homepage:
 5. Renders quiz cards from `getCurrentQuiz()`.
 6. Renders the remaining CMS homepage content directly after the quiz.
 
-The article uses `w-full max-w-[900px] mx-auto min-w-0`, with outer horizontal
-padding of 16px on mobile, 24px from `sm`, and 32px from `lg`. It does not mount
-the shared Sidebar, so its sidebar-specific post/category requests no longer
-run on the homepage. Header/footer widths, content, quiz behavior, and tracking
-are unchanged.
+The centered `max-w-7xl` container has horizontal padding of 16px on mobile,
+24px from `sm`, and 32px from `lg`. At `lg`, its grid has a flexible `min-w-0`
+article, a 320px sidebar, and a 32px gap; below `lg`, the sidebar follows the
+article. The shared Sidebar renders inside Suspense with a loading spinner.
+It fetches 30 post candidates and categories in parallel, shows the five newest
+posts, and selects five Popular Posts from the remaining candidates through
+the existing hourly CMS-tagged cache. Header/footer widths, CMS content, quiz
+behavior, and tracking are unchanged. No Latest News section is restored.
 
 SEO metadata uses the three-hour-ahead SEO Karachi date, while visible homepage
 content uses the actual current Karachi date.

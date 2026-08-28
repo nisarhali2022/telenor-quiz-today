@@ -1,3 +1,4 @@
+import { Suspense } from 'react'
 import {
   formatCmsTemplate,
   getCurrentQuiz,
@@ -21,6 +22,8 @@ import {
   extractVisibleHomepageFaqs,
 } from '@/lib/homeFaqs'
 
+import Sidebar from '@/components/layout/Sidebar'
+import LoadingSpinner from '@/components/ui/LoadingSpinner'
 import QuizAnswerCards from '@/components/home/QuizAnswerCards'
 import TableOfContents from '@/components/posts/TableOfContents'
 
@@ -101,35 +104,41 @@ export default async function HomePage() {
           dangerouslySetInnerHTML={{ __html: serializeJsonLd(faqSchema) }}
         />
       ) : null}
-      <div className="px-4 sm:px-6 lg:px-8 py-6">
-        <article className="w-full max-w-[900px] mx-auto min-w-0">
-          {beforeContent.html ? (
-            <div
-              className="article-content homepage-content mb-5"
-              dangerouslySetInnerHTML={{ __html: beforeContent.html }}
-            />
-          ) : null}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-8">
+          <article className="min-w-0">
+            {beforeContent.html ? (
+              <div
+                className="article-content homepage-content mb-5"
+                dangerouslySetInnerHTML={{ __html: beforeContent.html }}
+              />
+            ) : null}
 
-          <TableOfContents toc={toc} />
+            <TableOfContents toc={toc} />
 
-          {quizHeadingContent.html ? (
-            <div
-              className="article-content homepage-content homepage-quiz-heading"
-              dangerouslySetInnerHTML={{ __html: quizHeadingContent.html }}
-            />
-          ) : null}
+            {quizHeadingContent.html ? (
+              <div
+                className="article-content homepage-content homepage-quiz-heading"
+                dangerouslySetInnerHTML={{ __html: quizHeadingContent.html }}
+              />
+            ) : null}
 
-          <section className="my-5" aria-label="Daily Telenor quiz">
-            <QuizAnswerCards questions={quiz?.questions || []} />
-          </section>
+            <section className="my-5" aria-label="Daily Telenor quiz">
+              <QuizAnswerCards questions={quiz?.questions || []} />
+            </section>
 
-          {afterContent.html ? (
-            <div
-              className="article-content homepage-content render-deferred mt-8"
-              dangerouslySetInnerHTML={{ __html: afterContent.html }}
-            />
-          ) : null}
-        </article>
+            {afterContent.html ? (
+              <div
+                className="article-content homepage-content render-deferred mt-8"
+                dangerouslySetInnerHTML={{ __html: afterContent.html }}
+              />
+            ) : null}
+          </article>
+
+          <Suspense fallback={<LoadingSpinner size="lg" className="py-10" />}>
+            <Sidebar />
+          </Suspense>
+        </div>
       </div>
     </>
   )

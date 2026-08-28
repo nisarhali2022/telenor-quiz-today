@@ -20,13 +20,17 @@ test('homepage does not fetch or render the retired Latest News cards', () => {
   assert.match(source, /removeInitialDuplicateLatestNews\(afterHtml\)/)
 })
 
-test('homepage does not render or fetch sidebar widgets', () => {
+test('homepage restores the shared sidebar after the article inside Suspense', () => {
   const source = read('app/page.jsx')
 
   assert.doesNotMatch(
     source,
-    /Sidebar|RecentPosts|PopularPosts|CategoryList|Suspense|LoadingSpinner|getLatestPosts|getCategories|getCachedPopularPosts/
+    /getLatestPosts|getCategories|getCachedPopularPosts/
   )
+  assert.match(source, /import Sidebar from '@\/components\/layout\/Sidebar'/)
+  assert.match(source, /import \{ Suspense \} from 'react'/)
+  assert.match(source, /<\/article>\s*<Suspense fallback=\{<LoadingSpinner size="lg" className="py-10" \/>\}>\s*<Sidebar \/>\s*<\/Suspense>/)
+  assert.equal((source.match(/<Sidebar\b/g) || []).length, 1)
   assert.match(source, /getHomeTemplate\(\)/)
   assert.match(source, /getCurrentQuiz\(\)/)
 })
@@ -51,6 +55,10 @@ test('shared sidebar keeps the five newest posts separate from rotating Popular 
   assert.match(source, /getCachedPopularPosts\(/)
   assert.match(source, /<PopularPosts posts=\{popularPosts\} \/>/)
   assert.match(source, />Popular Posts</)
+  assert.match(source, />Recent Posts</)
+  assert.match(source, />Categories</)
+  assert.match(source, /<CategoryList categories=\{categories\} \/>/)
+  assert.match(source, /lg:sticky lg:top-28/)
 })
 
 test('post widgets render server-selected posts without client hydration', () => {
