@@ -1,6 +1,6 @@
 # SEO Analysis
 
-Last updated: 2026-08-28
+Last updated: 2026-08-30
 
 ## 1. Current Audit Scope
 
@@ -37,8 +37,9 @@ the Supabase CMS adapter.
   sitemap output.
 - CMS redirects are compiled at build time and cannot point to another domain.
 - CMS robots output always contains one official non-www sitemap declaration.
-- The retired CMS-authored Latest News heading and CTA are removed from the
-  public homepage, and no news-grid TOC entry is generated.
+- A single app-owned Latest News H2 and matching TOC entry appear after the
+  quiz. The stale CMS-authored heading and CTA are removed to prevent duplicate
+  headings and links.
 - Editor headings receive stable unique anchors for TOC links.
 
 ## 3. Current Technical SEO Architecture
@@ -115,9 +116,11 @@ Current performance positives:
   sidebar in a responsive `max-w-7xl` article/sidebar grid. Its server-rendered
   links and hourly CMS-tagged Popular Posts selection require no widget client
   hydration. Suspense preserves the existing loading fallback. The sidebar
-  appears beneath the article below `lg`; Latest News remains removed. This
-  change leaves homepage copy, metadata, FAQ schema, dates, ads, and analytics
-  unchanged and is not a demonstrated fix for the Search Console traffic decline.
+  appears beneath the article below `lg`. Latest News is server-rendered from a
+  30-post pool with the two newest posts fixed and four unique older posts
+  cached for one hour. This change leaves homepage copy, metadata, FAQ schema,
+  dates, ads, and analytics unchanged and is not a demonstrated fix for the
+  Search Console traffic decline.
 - Images use local assets and Supabase remote image patterns.
 - AdSense is CMS-controlled and does not load when disabled.
 
@@ -128,6 +131,8 @@ Known performance caveats:
 - If AdSense is enabled in CMS settings, ads can affect LCP, CLS, and INP.
 - Restoring the homepage sidebar adds its markup, images, and cached CMS reads
   back to the page. Its production performance impact has not been measured.
+- Restoring Latest News adds six linked cards, responsive images, and a separate
+  cached CMS post read. Its production LCP and bandwidth impact must be measured.
 - PageSpeed should be rerun after production deployment and after ad behavior
   stabilizes.
 

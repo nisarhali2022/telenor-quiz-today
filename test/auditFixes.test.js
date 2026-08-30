@@ -73,15 +73,18 @@ test('unfilled non-top ad containers can collapse after AdSense reports unfilled
 
 test('next image config allows all image quality values used by components', () => {
   const config = read('next.config.js')
+  const latestNewsGrid = read('components/home/LatestNewsGrid.jsx')
   const postCard = read('components/posts/PostCard.jsx')
   const featuredImage = read('components/posts/FeaturedImage.jsx')
 
   assert.match(config, /qualities:\s*\[60,\s*70,\s*75\]/)
+  assert.match(latestNewsGrid, /quality=\{60\}/)
   assert.match(postCard, /quality=\{60\}/)
   assert.match(featuredImage, /quality = 70/)
 })
 
 test('CMS media images use Supabase transformations without Vercel image proxying', () => {
+  const latestNewsGrid = read('components/home/LatestNewsGrid.jsx')
   const featuredImage = read('components/posts/FeaturedImage.jsx')
   const recentPosts = read('components/widgets/RecentPosts.jsx')
   const supabaseImage = read('components/ui/SupabaseImage.jsx')
@@ -94,8 +97,10 @@ test('CMS media images use Supabase transformations without Vercel image proxyin
   assert.match(loader, /\/storage\/v1\/render\/image\/public\/cms-media\//)
   assert.match(supabaseImage, /getSupabaseImageSrcSet/)
   assert.match(supabaseImage, /supabaseImageLoader/)
+  assert.match(latestNewsGrid, /<SupabaseImage/)
   assert.match(featuredImage, /<SupabaseImage/)
   assert.match(recentPosts, /<SupabaseImage/)
+  assert.doesNotMatch(latestNewsGrid, /unoptimized=/)
   assert.doesNotMatch(featuredImage, /unoptimized=/)
   assert.doesNotMatch(recentPosts, /unoptimized=/)
 })

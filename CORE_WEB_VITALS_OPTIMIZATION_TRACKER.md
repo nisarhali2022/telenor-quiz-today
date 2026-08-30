@@ -58,15 +58,26 @@ centered `max-w-7xl` grid uses a flexible article, 320px sidebar, and 32px gap a
 `lg`; smaller screens stack the sidebar below the article. Responsive gutters
 remain 16px/24px/32px at mobile/`sm`/`lg`. Cached post/category reads, five Recent
 Posts, five server-selected Popular Posts, and Categories return to the homepage.
-The main Latest News section remains removed. CMS content, quiz, TOC, deferred
-content, SEO, ads, analytics, and other routes are unchanged. Local verification
-passed: 104 tests, lint, production build (with required network access), and
+Latest News was restored separately on 2026-08-30; CMS content, quiz, TOC,
+deferred content, SEO, ads, analytics, and other routes remain unchanged. The
+sidebar restoration verification passed: 104 tests, lint, production build, and
 `git diff --check`. Browser checks at 1440px, 768px, and 375px confirmed desktop
 columns, mobile/tablet stacking, and no horizontal overflow. Representative
 links from all three widgets worked, and the tested TOC target remained below
 the fixed header. Status: `Implemented Locally`. Deployment and production CWV
 review remain pending; the baseline below is historical, not a measurement of
 this restoration.
+
+### Homepage Latest News restoration - 2026-08-30
+
+The homepage again requests up to 30 newest-first post candidates. A one-hour
+CMS-tagged server selector keeps the two newest posts fixed and chooses four
+unique older posts. The six-card magazine layout uses one large lead card, two
+stacked cards, and three lower cards on desktop, with a single-column mobile
+layout. The section is rendered after the quiz and before deferred CMS content;
+its heading and anchor are present once in the TOC. The stale CMS-authored
+Latest News heading and CTA remain suppressed. Status: `Implemented Locally`.
+Production Core Web Vitals and bandwidth impact remain unmeasured.
 
 ## Production Baseline
 
@@ -237,8 +248,8 @@ Priority: `Medium`
 
 ### Current Evidence
 
-- The homepage Latest News grid was retired on 2026-08-25 and no longer adds a
-  post fetch, image grid, or client hydration to the homepage.
+- The homepage Latest News grid was restored on 2026-08-30 using a one-hour
+  CMS-tagged server cache and no client hydration.
 - Popular Posts uses a one-hour CMS-tagged server cache.
 - Recent Posts renders the newest five posts on the server.
 
@@ -284,9 +295,8 @@ Before Lighthouse metrics: Performance 83; LCP 3.2s; TBT 400ms
 After Lighthouse metrics:
 Observed regressions: None in local automated verification
 Final status: Implemented Locally; deployment measurement pending
-Notes: The original implementation also cached homepage Latest News. That
-  homepage section was retired on 2026-08-25. Popular Posts retains its
-  one-hour CMS-tagged cache, and Recent Posts remains newest-first.
+Notes: The homepage Latest News cache was restored on 2026-08-30. Popular Posts
+  retains its one-hour CMS-tagged cache, and Recent Posts remains newest-first.
 ```
 
 ## Task 6: Add Responsive Supabase Image Variants

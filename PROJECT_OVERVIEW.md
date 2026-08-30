@@ -1,6 +1,6 @@
 # Telenor Quiz Project Overview
 
-Last updated: 2026-08-28
+Last updated: 2026-08-30
 
 ## 1. Purpose
 
@@ -61,7 +61,9 @@ post archives. That does not mean WordPress is still used.
 - Homepage table of contents generated from editor-authored H1-H4 headings.
 - The homepage uses a centered `max-w-7xl` container with a flexible article
   and 320px desktop sidebar. Recent Posts, Popular Posts, and Categories stack
-  below the article on smaller screens. The Latest News grid remains removed.
+  below the article on smaller screens.
+- The homepage Latest News section renders six server-selected cards: the two
+  newest posts plus four unique older posts cached for one hour.
 - The table of contents uses native `details`/`summary` disclosure without
   client hydration.
 - Blog, category, author, and search archives.
@@ -112,6 +114,7 @@ domain must match the hostname in `SITE_CONFIG.siteUrl`.
 ```text
 getHomeTemplate()
 getCurrentQuiz()
+getLatestPostCards(30)
 ```
 
 The homepage:
@@ -121,7 +124,8 @@ The homepage:
 3. Splits editor content at the "Today Telenor Answer" heading.
 4. Builds a TOC from the editor headings.
 5. Renders quiz cards from `getCurrentQuiz()`.
-6. Renders the remaining CMS homepage content directly after the quiz.
+6. Selects six Latest News cards through the hourly CMS-tagged server cache.
+7. Renders Latest News after the quiz, then the remaining CMS homepage content.
 
 The centered `max-w-7xl` container has horizontal padding of 16px on mobile,
 24px from `sm`, and 32px from `lg`. At `lg`, its grid has a flexible `min-w-0`
@@ -130,7 +134,9 @@ article. The shared Sidebar renders inside Suspense with a loading spinner.
 It fetches 30 post candidates and categories in parallel, shows the five newest
 posts, and selects five Popular Posts from the remaining candidates through
 the existing hourly CMS-tagged cache. Header/footer widths, CMS content, quiz
-behavior, and tracking are unchanged. No Latest News section is restored.
+behavior, and tracking are unchanged. The separate Latest News section uses its
+own 30-post homepage pool and renders a lead card, two stacked cards, and three
+bottom cards on desktop; all six stack on mobile.
 
 SEO metadata uses the three-hour-ahead SEO Karachi date, while visible homepage
 content uses the actual current Karachi date.

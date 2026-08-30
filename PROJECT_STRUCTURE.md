@@ -1,6 +1,6 @@
 # Telenor Quiz Project Structure
 
-Last updated: 2026-08-28
+Last updated: 2026-08-30
 
 ## 1. Top-Level Structure
 
@@ -24,7 +24,7 @@ runtime code.
 
 | URL | File | Main data source | Output |
 | --- | --- | --- | --- |
-| `/` | `app/page.jsx` | `getHomeTemplate`, `getCurrentQuiz`; shared Sidebar post/category reads | CMS homepage and quiz with responsive sidebar |
+| `/` | `app/page.jsx` | `getHomeTemplate`, `getCurrentQuiz`, `getLatestPostCards`; shared Sidebar post/category reads | CMS homepage, quiz, Latest News, and responsive sidebar |
 | `/blog` | `app/blog/page.jsx` | `getPosts` | Blog archive |
 | `/search?q=...` | `app/search/page.jsx` | `searchPosts` | Search results |
 | `/<slug>` | `app/[slug]/page.jsx` | category lookup, then CMS page/template lookup | Category archive or page |
@@ -78,6 +78,7 @@ Important RPC wrappers:
 | `getPageBySlug` | `get_public_page` or `get_public_template_content` | Static/dynamic pages |
 | `getCurrentQuiz` | `cms_public_get_current_quiz` | Homepage quiz |
 | `getHomeTemplate` | `get_public_template_content` with `home` | Homepage content/metadata |
+| `getLatestPostCards` | `list_public_posts_page` | Homepage Latest News candidate pool |
 | `getSiteSettings` | `get_public_site_settings` | Layout, AdSense settings |
 | `getRedirects` | `list_public_redirects` | Sitemap redirect-source filtering |
 | `getContentIndex` | `list_public_content_index` | Sitemaps |
@@ -115,21 +116,26 @@ their exact application-owned destination.
 
 | File | Responsibility |
 | --- | --- |
-| `app/page.jsx` | Loads home template and quiz, renders article/sidebar grid, metadata, and JSON-LD |
+| `app/page.jsx` | Loads home template, quiz, and news pool; renders article/sidebar grid, metadata, and JSON-LD |
 | `lib/homeContent.js` | Splits CMS homepage HTML around quiz heading and adds TOC anchors |
+| `components/home/LatestNewsGrid.jsx` | Six-card Latest News magazine layout |
 | `components/home/QuizAnswerCards.jsx` | Quiz fallback and form-like answer cards |
 | `components/posts/TableOfContents.jsx` | Native `details`/`summary` TOC |
 
 Homepage content is CMS-owned, not hardcoded React section copy. The app still
-controls the quiz card layout and TOC insertion. The retired CMS Latest News
-heading and CTA are filtered out during public rendering.
+controls the quiz card layout, Latest News cards, and TOC insertion. A stale
+CMS-authored Latest News heading and CTA are filtered out so the React section
+is not duplicated.
 
 The homepage imports the shared Sidebar and renders it inside Suspense with
 LoadingSpinner. A centered `max-w-7xl` container holds a one-column grid below
 `lg`, then `minmax(0,1fr) 320px` columns with a 32px gap on desktop. The article
 uses `min-w-0`; the sidebar follows it in document order and on smaller screens.
 Outer gutters remain 16px/24px/32px at mobile/`sm`/`lg`. The root layout and
-shared header/footer are unchanged. Latest News remains absent.
+shared header/footer are unchanged. Latest News appears after the quiz and
+before the remaining CMS content. It uses a 30-post newest-first pool, keeps
+the two newest posts fixed, and chooses four unique older posts through a
+one-hour CMS-tagged server cache.
 
 ## 5. Post and Archive Components
 

@@ -1,6 +1,6 @@
 # Bug Fixing and Change Log
 
-Last updated: 2026-08-28
+Last updated: 2026-08-30
 
 ## 1. Current Status
 
@@ -84,14 +84,21 @@ The quiz UI still has:
 `QuizAnswerCards` renders a visible unavailable message when no quiz questions
 are returned. The homepage no longer leaves an empty quiz area.
 
-### FIX-02: Homepage Latest News removal
+### FIX-02: Homepage Latest News restoration
 
 **Status:** Resolved.
 
-The homepage no longer fetches a Latest News post pool or renders its heading
-and six-card grid. The old CMS-authored Latest News heading and CTA are still
-filtered out so no orphan block appears. The restored shared sidebar performs
-its own cached post/category reads without reintroducing Latest News.
+The homepage again fetches a maximum 30-post candidate pool and renders six
+Latest News cards after the quiz. The two newest posts remain fixed and four
+unique older posts come from an hourly CMS-tagged server selection. The large
+lead card, two stacked cards, and three-card lower row collapse to one column
+on mobile. The old CMS-authored Latest News heading and CTA remain filtered so
+the React heading and `/blog` CTA appear only once.
+
+### Homepage Latest News removal - 2026-08-25
+
+Historical change, superseded by the Latest News restoration on 2026-08-30.
+The removal temporarily eliminated the homepage post pool, heading, and grid.
 
 ### Homepage sidebar restored - 2026-08-28
 
@@ -101,19 +108,19 @@ the previous centered `max-w-7xl` container, flexible article, 320px desktop
 sidebar, and 32px gap. Below `lg`, the sidebar follows the article. The sidebar
 retains its cached post selection, responsive images, and `lg:top-28` sticky
 offset. Header/footer, other routes, CMS content, quiz, TOC, FAQ schema, dates,
-ads, and tracking are unchanged. Latest News remains removed.
+ads, and tracking are unchanged. Latest News is restored separately after the
+quiz and does not alter the sidebar widgets.
 
-Regression tests now assert the restored responsive grid and Suspense boundary,
-one sidebar instance, all three widgets, and the continued Latest News removal.
-Local verification: all 104 tests, lint, production build, and `git diff --check`
-passed. The build required network access for CMS configuration and fonts.
+Regression tests assert the restored responsive sidebar grid and Suspense
+boundary, one sidebar instance, and all three widgets. The verification below
+was recorded before Latest News was restored and remains historical.
 Browser checks at 1440px confirmed an 864px article, 320px sidebar, and 32px
 gap; at 768px and 375px the sidebar stacked below the article without horizontal
 overflow. The sidebar contains five Recent Posts, five Popular Posts, and six
 current categories. One link from each widget opened its expected local post
 or category page, and those routes retained their sidebars. The homepage keeps
 one H1, five quiz cards, 24 valid TOC anchors, four loaded CMS content images,
-and no Latest News heading. A TOC click reached its heading below the fixed
+and no Latest News heading at that time. A TOC click reached its heading below the fixed
 header. These checks used the local production build; deployment review remains
 pending.
 
