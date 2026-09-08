@@ -117,6 +117,8 @@ export default async function HomePage() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-8">
           <article className="min-w-0">
+            <AdBanner position="top" />
+
             {beforeContent.html ? (
               <div
                 className="article-content homepage-content mb-5"
@@ -136,8 +138,6 @@ export default async function HomePage() {
             <section className="my-5" aria-label="Daily Telenor quiz">
               <QuizAnswerCards questions={quiz?.questions || []} />
             </section>
-
-            <AdBanner position="mid" eager={false} />
 
             <LatestNewsGrid
               posts={selectedNewsPosts}

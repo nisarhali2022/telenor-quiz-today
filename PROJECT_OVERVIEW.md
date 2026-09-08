@@ -82,8 +82,9 @@ post archives. That does not mean WordPress is still used.
 - AdSense script and units load only when the CMS site settings enable
   AdSense and provide a valid publisher ID.
 - Manual AdSense placements use separate static units: responsive Display on
-  the homepage and archive headers, In-feed within post archives, In-article
-  after the third usable article paragraph, and Multiplex after related posts.
+  the homepage below the site header and on archive headers, In-feed within
+  post archives, In-article after the second usable article paragraph, and
+  Multiplex after related posts.
 - Fixed desktop/mobile header with global anchor offsets.
 - 16px readable text baseline; quiz question/options use the current 15px card
   design.

@@ -87,8 +87,8 @@ export default async function PostPage({ params }) {
   const tocWithTitle = [{ id: 'article-title', text: titleText, level: 1 }, ...toc];
   const adMarker = '<!--AD_IN_ARTICLE-->';
   const adInsertion = injectAdAfterParagraph(modifiedHtml, adMarker, {
-    afterParagraph: 3,
-    minParagraphs: 4,
+    afterParagraph: 2,
+    minParagraphs: 3,
   });
   const [beforeAd, afterAd = ''] = adInsertion.inserted
     ? adInsertion.html.split(adMarker)

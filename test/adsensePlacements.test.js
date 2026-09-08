@@ -70,8 +70,8 @@ test('homepage and archive routes use balanced placements', () => {
   const postGrid = read('components/posts/PostGrid.jsx')
   const categoryLayout = read('components/posts/CategoryArchiveLayout.jsx')
 
-  assert.ok(home.indexOf('<QuizAnswerCards') < home.indexOf('<AdBanner position="mid"'))
-  assert.ok(home.indexOf('<AdBanner position="mid"') < home.indexOf('<LatestNewsGrid'))
+  assert.ok(home.indexOf('<AdBanner position="top"') < home.indexOf('beforeContent.html'))
+  assert.equal((home.match(/<AdBanner\b/g) || []).length, 1)
   assert.match(blog, /<AdBanner position="top"/)
   assert.match(blog, /inFeedAd=\{<AdInFeed/)
   assert.match(category, /<AdBanner position="top"/)
@@ -86,8 +86,8 @@ test('homepage and archive routes use balanced placements', () => {
 test('article routes use conditional in-article and end multiplex placements', () => {
   const article = read('app/[slug]/[post_slug]/page.jsx')
 
-  assert.match(article, /afterParagraph: 3/)
-  assert.match(article, /minParagraphs: 4/)
+  assert.match(article, /afterParagraph: 2/)
+  assert.match(article, /minParagraphs: 3/)
   assert.match(article, /adInsertion\.inserted \? <AdInArticle \/>/)
   assert.ok(article.indexOf('<AdMultiplex') > article.indexOf('Related Posts'))
   assert.doesNotMatch(article, /AdBanner|after-content/)

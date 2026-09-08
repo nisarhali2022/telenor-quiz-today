@@ -181,10 +181,10 @@ Ad components:
 
 Placement policy:
 
-- Homepage Display appears after the quiz and before Latest News.
+- Homepage Display appears below the site header and before homepage content.
 - Blog/category archive headers use Display; Blog, category, and author feeds
   use In-feed after four organic posts when enough posts exist.
-- Articles use In-article after the third usable paragraph and Multiplex after
+- Articles use In-article after the second usable paragraph and Multiplex after
   sharing and related posts.
 - Search, legal/trust pages, admin routes, and the sidebar remain ad-free.
 
