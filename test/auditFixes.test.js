@@ -39,12 +39,10 @@ test('ad slots are static literal values', () => {
 
   assert.doesNotMatch(constants, /NEXT_PUBLIC_AD_SLOT_/)
   assert.doesNotMatch(constants, /process\.env\[['"]NEXT_PUBLIC_AD_SLOT_/)
-  assert.match(constants, /TOP_LEADERBOARD:\s*'4404658448'/)
-  assert.match(constants, /BELOW_HEADER:\s*'4404658448'/)
-  assert.match(constants, /IN_ARTICLE:\s*'4404658448'/)
-  assert.match(constants, /SIDEBAR:\s*'4404658448'/)
-  assert.match(constants, /AFTER_CONTENT:\s*'4404658448'/)
-  assert.match(constants, /BOTTOM:\s*'4404658448'/)
+  assert.match(constants, /DISPLAY:\s*'4404658448'/)
+  assert.match(constants, /IN_FEED:\s*'2662030738'/)
+  assert.match(constants, /IN_ARTICLE:\s*'4213795873'/)
+  assert.match(constants, /MULTIPLEX:\s*'1587632539'/)
 })
 
 test('adsense is controlled centrally by public CMS settings', () => {

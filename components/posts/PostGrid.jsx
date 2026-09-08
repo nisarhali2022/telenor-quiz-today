@@ -1,6 +1,7 @@
+import { Fragment } from 'react';
 import PostCard from './PostCard';
 
-export default function PostGrid({ posts, showDate = true }) {
+export default function PostGrid({ posts, showDate = true, inFeedAd = null }) {
   if (!posts || posts.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-16 text-center">
@@ -12,8 +13,13 @@ export default function PostGrid({ posts, showDate = true }) {
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-      {posts.map((post) => (
-        <PostCard key={post.id} post={post} showDate={showDate} />
+      {posts.map((post, index) => (
+        <Fragment key={post.id}>
+          <PostCard post={post} showDate={showDate} />
+          {inFeedAd && posts.length >= 5 && index === 3 ? (
+            <div className="sm:col-span-2">{inFeedAd}</div>
+          ) : null}
+        </Fragment>
       ))}
     </div>
   );

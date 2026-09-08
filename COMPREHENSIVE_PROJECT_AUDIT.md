@@ -311,19 +311,17 @@ does not tuck under the fixed header.
 
 ### MED-05: Ad slots all use the same AdSense slot ID
 
-**Status:** Partially resolved in source after this audit. The code now supports
-separate env-configured slot IDs while falling back to the current slot until
-new AdSense units are created.
+**Status:** Resolved in source after this audit. The project now has separate
+static Display, In-feed, In-article, and Multiplex slot IDs.
 
-**Area:** Ads, RPM diagnostics  
-**Evidence:** `AD_SLOTS` maps top, mid, in-article, sidebar, after-content,
-and bottom to `4404658448`.  
-**Impact:** Monetization works, but reporting cannot distinguish which
-placement earns or harms performance.  
-**Recommended fix:** Create separate AdSense ad units for each placement and
-map each placement to its own slot ID.  
-**Verification:** AdSense reports should show separate performance for top,
-mid, in-article, sidebar, after-content, and bottom.
+**Area:** Ads, RPM diagnostics
+**Evidence:** `AD_SLOTS` maps all four formats to their dedicated Google units,
+and shared components emit each format's required layout attributes.
+**Impact:** AdSense reporting can distinguish the major placement formats.
+**Recommended fix:** Keep manual in-page and Multiplex Auto Ads disabled in
+the AdSense dashboard to avoid duplicate placements.
+**Verification:** AdSense reports should show separate Display, In-feed,
+In-article, and Multiplex performance.
 
 ### MED-06: Ad containers can create large blank spaces when unfilled
 
@@ -453,8 +451,8 @@ AEO improvements:
    imply delivery.
 2. Re-run PageSpeed mobile/desktop and document current CWV risks.
 3. Add Referrer-Policy, Permissions-Policy, and report-only CSP.
-4. Create separate AdSense units in AdSense and set the corresponding
-   `NEXT_PUBLIC_AD_SLOT_*` variables in Vercel.
+4. Monitor the separate static AdSense units by format and keep overlapping
+   Auto in-page and Auto Multiplex placements disabled.
 5. Decide and implement category infinite scroll while preserving SEO fallback.
 6. Expand AEO quick-answer, verification-method, and trust-page copy.
 7. Move public tracking/ad IDs to environment variables if preview/staging
@@ -466,7 +464,8 @@ Recently resolved in source:
 - Fixed `/terms-of-service` and `/disclaimer` metadata titles.
 - Stripped WordPress body H1s on About and Privacy special routes.
 - Adjusted sidebar sticky top offset for the fixed header.
-- Added per-placement AdSense slot configuration support with fallback.
+- Added dedicated static Display, In-feed, In-article, and Multiplex slots with
+  balanced route-specific placement.
 - Added non-top unfilled ad container collapse handling.
 - Removed unused `FooterRecentPosts.jsx`, `SearchWidget.jsx`, and
   `hooks/useSearch.js`.

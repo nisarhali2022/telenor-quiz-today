@@ -1,6 +1,6 @@
 # AdSense 403 Console Error Report
 
-Last updated: 2026-07-19
+Last updated: 2026-09-08
 
 ## Current Project Status
 
@@ -9,8 +9,8 @@ as an always-on frontend feature. It is controlled by CMS site settings:
 
 - `app/layout.jsx` loads the AdSense script only when CMS `adsense.enabled` is
   `true` and a valid `publisherId` exists.
-- `components/ads/AdBanner.jsx` and `components/ads/AdInArticle.jsx` render
-  nothing when CMS AdSense is disabled.
+- Display, In-feed, In-article, and Multiplex components render nothing when
+  CMS AdSense is disabled.
 - `app/ads.txt/route.js` returns CMS-provided `adsTxt` only when AdSense is
   enabled; otherwise it returns `404`.
 
@@ -26,12 +26,15 @@ When CMS AdSense is enabled during local development on
 googleads.g.doubleclick.net/pagead/ads?... Failed to load resource: the server responded with a status of 403
 ```
 
-The request can include the AdSense account and slot provided by CMS settings
-or fallback project constants:
+The request includes the CMS publisher account and one of the static project
+slot IDs:
 
 ```text
 Publisher ID: ca-pub-9444471613078101
-Ad slot: 4404658448
+Display: 4404658448
+In-feed: 2662030738
+In-article: 4213795873
+Multiplex: 1587632539
 Page URL: http://localhost:3000/
 Endpoint: googleads.g.doubleclick.net/pagead/ads
 Status: 403

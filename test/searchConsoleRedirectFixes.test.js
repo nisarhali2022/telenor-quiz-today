@@ -28,7 +28,7 @@ test('legacy author slug permanently redirects to the current author archive', (
 
   assert.match(legacyAuthorRoute, /permanentRedirect\('\/author\/muhammad-shabbar'\)/)
   assert.match(currentAuthorRoute, /getAuthorBySlug\(slug\)/)
-  assert.match(currentAuthorRoute, /<PostGrid posts=\{archive\.posts\}/)
+  assert.match(currentAuthorRoute, /<PostGrid[\s\S]*?posts=\{archive\.posts\}/)
 })
 
 test('deleted Search Console article URLs remain genuine not-found routes', () => {

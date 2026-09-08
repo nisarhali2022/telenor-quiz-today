@@ -15,6 +15,7 @@ import { toPlainText } from '@/lib/utils'
 import Breadcrumbs from '@/components/navigation/Breadcrumbs'
 import Pagination from '@/components/navigation/Pagination'
 import PostGrid from '@/components/posts/PostGrid'
+import AdInFeed from '@/components/ads/AdInFeed'
 
 export const revalidate = 3600
 
@@ -105,7 +106,13 @@ export default async function AuthorPage({ params, searchParams }) {
             )}
           </div>
         </header>
-        <PostGrid posts={archive.posts} showDate={false} />
+        <PostGrid
+          posts={archive.posts}
+          showDate={false}
+          inFeedAd={
+            <AdInFeed placementKey={`author-${slug}-page-${currentPage}`} />
+          }
+        />
         <Pagination
           currentPage={currentPage}
           totalPages={archive.totalPages}

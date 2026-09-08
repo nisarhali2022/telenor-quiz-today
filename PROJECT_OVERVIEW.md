@@ -81,6 +81,9 @@ post archives. That does not mean WordPress is still used.
 - Google Analytics and Search Console verification remain active.
 - AdSense script and units load only when the CMS site settings enable
   AdSense and provide a valid publisher ID.
+- Manual AdSense placements use separate static units: responsive Display on
+  the homepage and archive headers, In-feed within post archives, In-article
+  after the third usable article paragraph, and Multiplex after related posts.
 - Fixed desktop/mobile header with global anchor offsets.
 - 16px readable text baseline; quiz question/options use the current 15px card
   design.
@@ -193,7 +196,7 @@ Current public/static configuration remains in `lib/constants.js`:
 - Navigation links.
 - Google Analytics ID.
 - Search Console verification token.
-- AdSense fallback publisher ID and slot constants.
+- Static AdSense Display, In-feed, In-article, and Multiplex slot constants.
 - Local logo, favicon, and Open Graph image paths.
 
 Obsolete runtime variables from the old WordPress frontend:

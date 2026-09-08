@@ -2,11 +2,39 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
   calculateReadingTime,
+  injectAdAfterParagraph,
   isCmsMediaUrl,
   normalizeCmsContentLinks,
   optimizeContentImages,
   removeContentH1Blocks,
 } from '../lib/utils.js'
+
+test('article ads are inserted after the third usable paragraph', () => {
+  const html = [
+    '<p>First paragraph.</p>',
+    '<p hidden>Hidden paragraph.</p>',
+    '<p>Second paragraph.</p>',
+    '<p><strong>Third paragraph.</strong></p>',
+    '<p>Fourth paragraph.</p>',
+  ].join('')
+  const result = injectAdAfterParagraph(html, '<!--AD-->', {
+    afterParagraph: 3,
+    minParagraphs: 4,
+  })
+
+  assert.equal(result.inserted, true)
+  assert.match(result.html, /Third paragraph\.<\/strong><\/p><!--AD--><p>Fourth/)
+})
+
+test('article ads are skipped when surrounding content is too short', () => {
+  const html = '<p>One.</p><p>Two.</p><p>Three.</p>'
+  const result = injectAdAfterParagraph(html, '<!--AD-->', {
+    afterParagraph: 3,
+    minParagraphs: 4,
+  })
+
+  assert.deepEqual(result, { html, inserted: false })
+})
 
 test('published CMS reading time is used when archive cards omit the article body', () => {
   assert.equal(calculateReadingTime('', 4), '4 min read')

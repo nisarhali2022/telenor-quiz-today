@@ -173,16 +173,20 @@ pool. The desktop sidebar keeps `lg:sticky lg:top-28` below the fixed header.
 Ad components:
 
 - `components/ads/AdSenseProvider.jsx` stores CMS ad settings in context.
-- `AdBanner.jsx` and `AdInArticle.jsx` render nothing when ads are disabled.
+- `AdBanner.jsx`, `AdInFeed.jsx`, `AdInArticle.jsx`, and `AdMultiplex.jsx`
+  render nothing when ads are disabled.
 - `AdSenseUnit.jsx` avoids duplicate `adsbygoogle.push()` calls.
-- `LazyAdSenseUnit.jsx` lazy-loads lower placements with IntersectionObserver.
+- `LazyAdSenseUnit.jsx` lazy-loads lower placements with a `300px`
+  IntersectionObserver margin; archive-top Display units remain eager.
 
-### Pending mobile performance tuning
+Placement policy:
 
-The current lower-placement observer starts loading at `900px` before the
-viewport. The approved balanced direction is to reduce this to approximately
-`300px`, while retaining eager top placements. This change is not implemented
-yet.
+- Homepage Display appears after the quiz and before Latest News.
+- Blog/category archive headers use Display; Blog, category, and author feeds
+  use In-feed after four organic posts when enough posts exist.
+- Articles use In-article after the third usable paragraph and Multiplex after
+  sharing and related posts.
+- Search, legal/trust pages, admin routes, and the sidebar remain ad-free.
 
 Supabase CMS media bypasses Vercel image optimization because the Vercel
 `/_next/image` proxy returned 402 responses. `lib/supabaseImage.js` and

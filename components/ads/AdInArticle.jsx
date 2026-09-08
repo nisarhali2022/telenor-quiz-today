@@ -27,6 +27,8 @@ export default function AdInArticle() {
       <LazyAdSenseUnit
         slot={AD_SLOTS.IN_ARTICLE}
         format="fluid"
+        layout="in-article"
+        style={{ textAlign: 'center' }}
         placementKey={`in-article-${AD_SLOTS.IN_ARTICLE}`}
       />
     </div>

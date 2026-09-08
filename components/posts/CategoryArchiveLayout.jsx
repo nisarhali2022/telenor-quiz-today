@@ -1,3 +1,4 @@
+import { Fragment } from 'react'
 import Link from 'next/link'
 import FeaturedImage from './FeaturedImage'
 import PostMeta from './PostMeta'
@@ -166,7 +167,11 @@ function FeedPostCard({ post }) {
   )
 }
 
-export default function CategoryArchiveLayout({ posts, currentPage = 1 }) {
+export default function CategoryArchiveLayout({
+  posts,
+  currentPage = 1,
+  inFeedAd = null,
+}) {
   const { featuredPost, highlightPosts, feedPosts } =
     splitCategoryArchivePosts(posts, currentPage)
 
@@ -190,10 +195,20 @@ export default function CategoryArchiveLayout({ posts, currentPage = 1 }) {
         </div>
       )}
 
+      {currentPage === 1 && feedPosts.length > 0 && inFeedAd ? inFeedAd : null}
+
       {feedPosts.length > 0 && (
         <div className="space-y-5">
-          {feedPosts.map((post) => (
-            <FeedPostCard key={post.id} post={post} />
+          {feedPosts.map((post, index) => (
+            <Fragment key={post.id}>
+              <FeedPostCard post={post} />
+              {currentPage > 1 &&
+              feedPosts.length >= 5 &&
+              index === 3 &&
+              inFeedAd
+                ? inFeedAd
+                : null}
+            </Fragment>
           ))}
         </div>
       )}

@@ -7,6 +7,7 @@ import Sidebar from '@/components/layout/Sidebar';
 import Pagination from '@/components/navigation/Pagination';
 import Breadcrumbs from '@/components/navigation/Breadcrumbs';
 import AdBanner from '@/components/ads/AdBanner';
+import AdInFeed from '@/components/ads/AdInFeed';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import {
   buildMetadata,
@@ -71,7 +72,11 @@ export default async function BlogPage({ searchParams }) {
 
       <div className="mt-6 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-8">
         <section>
-          <PostGrid posts={posts} showDate={false} />
+          <PostGrid
+            posts={posts}
+            showDate={false}
+            inFeedAd={<AdInFeed placementKey={`blog-page-${currentPage}`} />}
+          />
           <Pagination
             currentPage={currentPage}
             totalPages={totalPages}

@@ -215,7 +215,10 @@ same homepage/sitemap paths for both modes.
 
 AdSense code remains in the project, but it loads only when CMS site settings
 enable ads and provide a valid publisher ID. Ad units do not render when
-disabled, so no blank ad gaps appear.
+disabled, so no blank ad gaps appear. Separate Display, In-feed, In-article,
+and Multiplex slots now provide placement-level reporting. Lower units load
+around `300px` before the viewport and collapse only after Google reports them
+as unfilled. Article ads require enough usable surrounding paragraphs.
 
 ### FIX-11: Google Fonts build dependency
 
@@ -335,7 +338,8 @@ history. Runtime docs now identify Supabase CMS as the current backend.
 remain healthy.
 
 **Primary causes:** oversized direct Supabase grid images, early lower-ad
-loading with a `900px` observer margin, and third-party AdSense/analytics work.
+loading with the previous `900px` observer margin, and third-party
+AdSense/analytics work.
 
 **Approved direction:** keep top ads eager for RPM, load lower ads around
 `300px` before they enter view, and replace direct full-size CMS image delivery

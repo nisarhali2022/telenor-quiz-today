@@ -6,9 +6,13 @@ import AdSenseUnit from './AdSenseUnit'
 export default function LazyAdSenseUnit({
   slot,
   format = 'auto',
+  layout,
+  layoutKey,
+  fullWidthResponsive = false,
+  style,
   className = '',
   eager = false,
-  rootMargin = '900px 0px',
+  rootMargin = '300px 0px',
   placementKey,
 }) {
   const ref = useRef(null)
@@ -45,6 +49,10 @@ export default function LazyAdSenseUnit({
         <AdSenseUnit
           slot={slot}
           format={format}
+          layout={layout}
+          layoutKey={layoutKey}
+          fullWidthResponsive={fullWidthResponsive}
+          style={style}
           placementKey={placementKey || `${slot}-${format}`}
         />
       ) : null}

@@ -5,7 +5,7 @@ import { SITE_CONFIG } from '@/lib/constants';
 import {
   getFirstCategory,
   truncateText,
-  injectAdAfterFirstParagraph,
+  injectAdAfterParagraph,
   getAuthorPath,
   getFeaturedImageUrl,
   getPostAuthor,
@@ -21,8 +21,8 @@ import PostMeta from '@/components/posts/PostMeta';
 import PostCard from '@/components/posts/PostCard';
 import TableOfContents from '@/components/posts/TableOfContents';
 import { generateTocAndInjectIds } from '@/lib/toc';
-import AdBanner from '@/components/ads/AdBanner';
 import AdInArticle from '@/components/ads/AdInArticle';
+import AdMultiplex from '@/components/ads/AdMultiplex';
 import ShareButtons from '@/components/ui/ShareButtons';
 import Sidebar from '@/components/layout/Sidebar';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
@@ -86,8 +86,13 @@ export default async function PostPage({ params }) {
   const titleText = toPlainText(post.title?.rendered);
   const tocWithTitle = [{ id: 'article-title', text: titleText, level: 1 }, ...toc];
   const adMarker = '<!--AD_IN_ARTICLE-->';
-  const contentWithAd = injectAdAfterFirstParagraph(modifiedHtml, adMarker);
-  const [beforeAd, afterAd] = contentWithAd.split(adMarker);
+  const adInsertion = injectAdAfterParagraph(modifiedHtml, adMarker, {
+    afterParagraph: 3,
+    minParagraphs: 4,
+  });
+  const [beforeAd, afterAd = ''] = adInsertion.inserted
+    ? adInsertion.html.split(adMarker)
+    : [modifiedHtml, ''];
 
   const author = getPostAuthor(post);
   const authorPath = getAuthorPath(author);
@@ -157,10 +162,9 @@ export default async function PostPage({ params }) {
             <div className="mt-5 mb-6"><FeaturedImage post={post} priority /></div>
             <TableOfContents toc={tocWithTitle} />
             <div className="article-content prose prose-lg max-w-none prose-headings:font-heading prose-headings:text-text-primary prose-a:text-accent hover:prose-a:underline prose-img:rounded-lg prose-img:shadow-sm prose-blockquote:border-l-4 prose-blockquote:border-accent" dangerouslySetInnerHTML={{ __html: beforeAd }} />
-            <AdInArticle />
+            {adInsertion.inserted ? <AdInArticle /> : null}
             {afterAd && <div className="article-content prose prose-lg max-w-none prose-headings:font-heading prose-headings:text-text-primary prose-a:text-accent hover:prose-a:underline prose-img:rounded-lg prose-img:shadow-sm" dangerouslySetInnerHTML={{ __html: afterAd }} />}
             <AuthorBox post={post} />
-            <div className="mt-8"><AdBanner position="after-content" /></div>
             <ShareButtons title={toPlainText(post.title?.rendered)} url={publicPostUrl} />
             {relatedPosts.length > 0 && (
               <section className="mt-10">
@@ -172,6 +176,7 @@ export default async function PostPage({ params }) {
                 </div>
               </section>
             )}
+            <AdMultiplex />
           </article>
           <Suspense fallback={<LoadingSpinner size="lg" className="py-10" />}><Sidebar /></Suspense>
         </div>

@@ -15,7 +15,7 @@ export default function AdBanner({
   eager = position === 'top',
 }) {
   const { enabled, publisherId } = useAdSenseSettings()
-  const resolvedSlot = slot || AD_POSITIONS[position] || AD_SLOTS.TOP_LEADERBOARD
+  const resolvedSlot = slot || AD_POSITIONS[position] || AD_SLOTS.DISPLAY
   const collapseUnfilled = position !== 'top'
   const isConfigured =
     enabled === true &&
@@ -35,6 +35,7 @@ export default function AdBanner({
       <LazyAdSenseUnit
         slot={resolvedSlot}
         format="auto"
+        fullWidthResponsive
         eager={eager}
         placementKey={`banner-${position}-${resolvedSlot}`}
       />

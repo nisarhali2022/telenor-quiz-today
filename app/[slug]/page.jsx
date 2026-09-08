@@ -11,6 +11,7 @@ import Sidebar from '@/components/layout/Sidebar';
 import Pagination from '@/components/navigation/Pagination';
 import Breadcrumbs from '@/components/navigation/Breadcrumbs';
 import AdBanner from '@/components/ads/AdBanner';
+import AdInFeed from '@/components/ads/AdInFeed';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
 
 import LegalPage from '@/components/legal/LegalPage';
@@ -121,7 +122,13 @@ export default async function SlugPage({ params, searchParams }) {
         <AdBanner position="top" />
         <div className="mt-6 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-8">
           <section>
-            <CategoryArchiveLayout posts={posts} currentPage={currentPage} />
+            <CategoryArchiveLayout
+              posts={posts}
+              currentPage={currentPage}
+              inFeedAd={
+                <AdInFeed placementKey={`category-${slug}-page-${currentPage}`} />
+              }
+            />
             <Pagination currentPage={currentPage} totalPages={totalPages} basePath={`/${slug}`} />
           </section>
           <Suspense fallback={<LoadingSpinner size="lg" className="py-10" />}>

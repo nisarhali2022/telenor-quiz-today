@@ -10,6 +10,10 @@ function isDuplicateAdPushError(error) {
 export default function AdSenseUnit({
   slot,
   format = 'auto',
+  layout,
+  layoutKey,
+  fullWidthResponsive = false,
+  style,
   className = '',
   placementKey,
 }) {
@@ -67,11 +71,13 @@ export default function AdSenseUnit({
         ref={adRef}
         key={placementKey}
         className="adsbygoogle"
-        style={{ display: 'block' }}
+        style={{ display: 'block', ...style }}
         data-ad-client={publisherId}
         data-ad-slot={slot}
         data-ad-format={format}
-        data-full-width-responsive="true"
+        data-ad-layout={layout}
+        data-ad-layout-key={layoutKey}
+        data-full-width-responsive={fullWidthResponsive ? 'true' : undefined}
         data-ad-placement={placementKey}
       />
     </div>

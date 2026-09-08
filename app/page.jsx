@@ -31,6 +31,7 @@ import LoadingSpinner from '@/components/ui/LoadingSpinner'
 import QuizAnswerCards from '@/components/home/QuizAnswerCards'
 import LatestNewsGrid from '@/components/home/LatestNewsGrid'
 import TableOfContents from '@/components/posts/TableOfContents'
+import AdBanner from '@/components/ads/AdBanner'
 
 export const revalidate = 3600
 
@@ -135,6 +136,8 @@ export default async function HomePage() {
             <section className="my-5" aria-label="Daily Telenor quiz">
               <QuizAnswerCards questions={quiz?.questions || []} />
             </section>
+
+            <AdBanner position="mid" eager={false} />
 
             <LatestNewsGrid
               posts={selectedNewsPosts}

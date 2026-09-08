@@ -123,6 +123,10 @@ Current performance positives:
   Search Console traffic decline.
 - Images use local assets and Supabase remote image patterns.
 - AdSense is CMS-controlled and does not load when disabled.
+- Manual ads use separate Display, In-feed, In-article, and Multiplex units.
+  Search, trust pages, admin routes, and the sidebar remain ad-free. Article
+  In-article ads require at least four usable paragraphs and appear after the
+  third; Multiplex appears after related content.
 
 Known performance caveats:
 
