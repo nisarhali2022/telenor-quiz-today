@@ -220,6 +220,20 @@ and Multiplex slots now provide placement-level reporting. Lower units load
 around `300px` before the viewport and collapse only after Google reports them
 as unfilled. Article ads require enough usable surrounding paragraphs.
 
+The RPM baseline is intentionally limited to one homepage Display unit and one
+In-article unit on eligible articles, followed by the existing bottom
+Multiplex. Regression tests lock this density so a second unit cannot be added
+accidentally during the 14-day measurement period.
+
+### FIX-10A: CMS guide-link navigation
+
+**Status:** Resolved in the public renderer.
+
+CMS-authored first-party URLs, including links in `Popular Telenor Guides`, are
+normalized to root-relative paths and no longer open new tabs. External links
+retain their configured target and relationship attributes. The guide text and
+destination list remain controlled by the CMS.
+
 ### FIX-11: Google Fonts build dependency
 
 **Status:** Known environment behavior.

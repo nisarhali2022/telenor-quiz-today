@@ -187,6 +187,13 @@ Placement policy:
 - Articles use In-article after the third usable paragraph and Multiplex after
   sharing and related posts.
 - Search, legal/trust pages, admin routes, and the sidebar remain ad-free.
+- The production baseline contains no second homepage Display or second
+  In-article unit. Ad density is reviewed after 14 days before expansion.
+
+Homepage guide links remain CMS-owned. The existing `Popular Telenor Guides`
+block is not duplicated in React. `normalizeCmsContentLinks()` converts its
+first-party URLs to root-relative links and removes new-tab behavior from
+internal links while preserving external-link attributes.
 
 Supabase CMS media bypasses Vercel image optimization because the Vercel
 `/_next/image` proxy returned 402 responses. `lib/supabaseImage.js` and

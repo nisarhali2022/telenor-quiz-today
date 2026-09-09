@@ -11,7 +11,8 @@ test('homepage metadata and manual-content layout use the requested focus', () =
 
   assert.match(page, /Telenor Quiz Today \$\{seoDateLabel\} - Latest My Telenor Answer Today/)
   assert.match(page, /const homeHtml = formatCmsTemplate\(homeContent\.heroText, visibleDateLabel\)/)
-  assert.match(page, /splitHomeContentAtQuizHeading\(homeHtml\)/)
+  assert.match(page, /const normalizedHomeHtml = normalizeCmsContentLinks\(homeHtml\)/)
+  assert.match(page, /splitHomeContentAtQuizHeading\(normalizedHomeHtml\)/)
   assert.match(page, /<QuizAnswerCards questions=\{quiz\?\.questions \|\| \[\]\} \/>/)
   assert.match(page, /heading=\{LATEST_NEWS_HEADING\}/)
   assert.doesNotMatch(page, /Quick Answer - Today Telenor Answer/)

@@ -84,6 +84,11 @@ post archives. That does not mean WordPress is still used.
 - Manual AdSense placements use separate static units: responsive Display on
   the homepage and archive headers, In-feed within post archives, In-article
   after the third usable article paragraph, and Multiplex after related posts.
+- The initial RPM baseline deliberately keeps one homepage Display unit and one
+  In-article unit per eligible article. Higher density is considered only after
+  a 14-day production review.
+- CMS-authored first-party links are rendered as root-relative, same-tab links;
+  external link targets and relationship attributes remain unchanged.
 - Fixed desktop/mobile header with global anchor offsets.
 - 16px readable text baseline; quiz question/options use the current 15px card
   design.

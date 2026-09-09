@@ -110,17 +110,20 @@ test('CMS content HTML is preserved after server-side sanitization', () => {
 
 test('CMS content links normalize stale first-party URLs only', () => {
   const html = [
-    '<a href="https://www.telenorquiztoday.com.pk/telecom/post/">Public</a>',
+    '<a target="_blank" rel="noreferrer" href="https://www.telenorquiztoday.com.pk/telecom/post/">Public</a>',
+    '<a target="_blank" rel="noopener noreferrer sponsored" href="https://telenorquiztoday.com.pk/telenor/guide/">Guide</a>',
     '<a href="http://localhost:3000/contact-us/">Local</a>',
     '<a href="https://wp.telenorquiztoday.com.pk/about-us/">Retired CMS</a>',
     '<a href="https://wp.telenorquiztoday.com.pk/wp-content/uploads/file.pdf">Media</a>',
-    '<a href="https://teleanswertoday.pk/article">External</a>',
+    '<a target="_blank" rel="noopener noreferrer" href="https://teleanswertoday.pk/article">External</a>',
     '<a href="mailto:info@example.com">Email</a>',
     '<a href="#faqs">Hash</a>',
   ].join('')
   const result = normalizeCmsContentLinks(html)
 
   assert.match(result, /href="\/telecom\/post"/)
+  assert.match(result, /href="\/telenor\/guide"/)
+  assert.match(result, /rel="sponsored"/)
   assert.match(result, /href="\/contact-us"/)
   assert.match(result, /href="\/about-us"/)
   assert.match(
@@ -128,8 +131,10 @@ test('CMS content links normalize stale first-party URLs only', () => {
     /href="https:\/\/wp\.telenorquiztoday\.com\.pk\/wp-content\/uploads\/file\.pdf"/
   )
   assert.match(result, /href="https:\/\/teleanswertoday\.pk\/article"/)
+  assert.match(result, /target="_blank" rel="noopener noreferrer" href="https:\/\/teleanswertoday\.pk\/article"/)
   assert.match(result, /href="mailto:info@example\.com"/)
   assert.match(result, /href="#faqs"/)
+  assert.equal((result.match(/target="_blank"/g) || []).length, 1)
 })
 
 test('Supabase CMS media URLs are detected for direct image loading', () => {

@@ -19,7 +19,8 @@ test('the homepage renders the daily quiz and six Latest News cards', () => {
 test('the CMS rich-text field includes a linked table of contents before the quiz heading', () => {
   const source = readFileSync('app/page.jsx', 'utf8')
   assert.match(source, /const homeHtml = formatCmsTemplate\(homeContent\.heroText, visibleDateLabel\)/)
-  assert.match(source, /splitHomeContentAtQuizHeading\(homeHtml\)/)
+  assert.match(source, /const normalizedHomeHtml = normalizeCmsContentLinks\(homeHtml\)/)
+  assert.match(source, /splitHomeContentAtQuizHeading\(normalizedHomeHtml\)/)
   assert.match(source, /prepareHomeContent\(beforeHtml, usedAnchorIds\)/)
   assert.match(source, /<TableOfContents toc=\{toc\} \/>/)
   assert.match(source, /dangerouslySetInnerHTML=\{\{ __html: quizHeadingContent\.html \}\}/)

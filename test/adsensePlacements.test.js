@@ -25,12 +25,17 @@ test('AdSense uses one global library script', () => {
 })
 
 test('each manual ad format emits its required AdSense attributes', () => {
+  const constants = read('lib/constants.js')
   const unit = read('components/ads/AdSenseUnit.jsx')
   const banner = read('components/ads/AdBanner.jsx')
   const inFeed = read('components/ads/AdInFeed.jsx')
   const inArticle = read('components/ads/AdInArticle.jsx')
   const multiplex = read('components/ads/AdMultiplex.jsx')
 
+  assert.match(constants, /DISPLAY:\s*'4404658448'/)
+  assert.match(constants, /IN_FEED:\s*'2662030738'/)
+  assert.match(constants, /IN_ARTICLE:\s*'4213795873'/)
+  assert.match(constants, /MULTIPLEX:\s*'1587632539'/)
   assert.match(unit, /data-ad-layout=\{layout\}/)
   assert.match(unit, /data-ad-layout-key=\{layoutKey\}/)
   assert.match(unit, /data-full-width-responsive=\{fullWidthResponsive/)
@@ -72,6 +77,7 @@ test('homepage and archive routes use balanced placements', () => {
 
   assert.ok(home.indexOf('<QuizAnswerCards') < home.indexOf('<AdBanner position="mid"'))
   assert.ok(home.indexOf('<AdBanner position="mid"') < home.indexOf('<LatestNewsGrid'))
+  assert.equal((home.match(/<AdBanner\b/g) || []).length, 1)
   assert.match(blog, /<AdBanner position="top"/)
   assert.match(blog, /inFeedAd=\{<AdInFeed/)
   assert.match(category, /<AdBanner position="top"/)
@@ -90,6 +96,8 @@ test('article routes use conditional in-article and end multiplex placements', (
   assert.match(article, /minParagraphs: 4/)
   assert.match(article, /adInsertion\.inserted \? <AdInArticle \/>/)
   assert.ok(article.indexOf('<AdMultiplex') > article.indexOf('Related Posts'))
+  assert.equal((article.match(/<AdInArticle\b/g) || []).length, 1)
+  assert.equal((article.match(/<AdMultiplex\b/g) || []).length, 1)
   assert.doesNotMatch(article, /AdBanner|after-content/)
 })
 

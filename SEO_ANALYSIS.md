@@ -127,6 +127,14 @@ Current performance positives:
   Search, trust pages, admin routes, and the sidebar remain ad-free. Article
   In-article ads require at least four usable paragraphs and appear after the
   third; Multiplex appears after related content.
+- The RPM baseline uses one homepage Display and one eligible article
+  In-article unit. Anchor and vignette choices are managed in the AdSense
+  dashboard; automatic in-page and automatic Multiplex placements should stay
+  disabled while manual placements are measured.
+- The CMS-managed `Popular Telenor Guides` block supplies the homepage guide
+  links. First-party links render as root-relative same-tab links, avoiding
+  unnecessary internal navigation behavior without duplicating the section in
+  application code.
 
 Known performance caveats:
 

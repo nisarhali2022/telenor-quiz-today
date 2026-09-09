@@ -25,6 +25,7 @@ import {
   buildHomepageFaqSchema,
   extractVisibleHomepageFaqs,
 } from '@/lib/homeFaqs'
+import { normalizeCmsContentLinks } from '@/lib/utils'
 
 import Sidebar from '@/components/layout/Sidebar'
 import LoadingSpinner from '@/components/ui/LoadingSpinner'
@@ -69,7 +70,9 @@ export default async function HomePage() {
   const visibleDateLabel = getKarachiDateLabel()
   const seoDateLabel = getSeoKarachiDateLabel()
   const homeHtml = formatCmsTemplate(homeContent.heroText, visibleDateLabel)
-  const { beforeHtml, quizHeadingHtml, afterHtml } = splitHomeContentAtQuizHeading(homeHtml)
+  const normalizedHomeHtml = normalizeCmsContentLinks(homeHtml)
+  const { beforeHtml, quizHeadingHtml, afterHtml } =
+    splitHomeContentAtQuizHeading(normalizedHomeHtml)
   const latestNewsId = createHomepageAnchorId(LATEST_NEWS_HEADING)
   const usedAnchorIds = new Set([latestNewsId])
   const beforeContent = prepareHomeContent(beforeHtml, usedAnchorIds)
