@@ -9,7 +9,7 @@ import {
   removeContentH1Blocks,
 } from '../lib/utils.js'
 
-test('article ads are inserted after the second usable paragraph', () => {
+test('article ads are inserted after the third usable paragraph', () => {
   const html = [
     '<p>First paragraph.</p>',
     '<p hidden>Hidden paragraph.</p>',
@@ -18,19 +18,19 @@ test('article ads are inserted after the second usable paragraph', () => {
     '<p>Fourth paragraph.</p>',
   ].join('')
   const result = injectAdAfterParagraph(html, '<!--AD-->', {
-    afterParagraph: 2,
-    minParagraphs: 3,
+    afterParagraph: 3,
+    minParagraphs: 4,
   })
 
   assert.equal(result.inserted, true)
-  assert.match(result.html, /Second paragraph\.<\/p><!--AD--><p><strong>Third/)
+  assert.match(result.html, /Third paragraph\.<\/strong><\/p><!--AD--><p>Fourth/)
 })
 
 test('article ads are skipped when surrounding content is too short', () => {
-  const html = '<p>One.</p><p>Two.</p>'
+  const html = '<p>One.</p><p>Two.</p><p>Three.</p>'
   const result = injectAdAfterParagraph(html, '<!--AD-->', {
-    afterParagraph: 2,
-    minParagraphs: 3,
+    afterParagraph: 3,
+    minParagraphs: 4,
   })
 
   assert.deepEqual(result, { html, inserted: false })

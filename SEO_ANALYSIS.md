@@ -125,8 +125,8 @@ Current performance positives:
 - AdSense is CMS-controlled and does not load when disabled.
 - Manual ads use separate Display, In-feed, In-article, and Multiplex units.
   Search, trust pages, admin routes, and the sidebar remain ad-free. Article
-  In-article ads require at least three usable paragraphs and appear after the
-  second; Multiplex appears after related content.
+  In-article ads require at least four usable paragraphs and appear after the
+  third; Multiplex appears after related content.
 
 Known performance caveats:
 
