@@ -61,7 +61,7 @@ export default async function HomePage() {
   const [home, quiz, newsPosts] = await Promise.all([
     getHomeTemplate(),
     getCurrentQuiz(),
-    getLatestPostCards(30),
+    getLatestPostCards(10),
   ])
   const homeContent = home?.contentData || {}
   const selectedNewsPosts = await getCachedLatestNewsPosts(newsPosts || [], 6)
