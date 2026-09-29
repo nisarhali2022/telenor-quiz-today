@@ -87,27 +87,7 @@ const nextConfig = {
           { key: 'Content-Type', value: 'text/css' },
         ],
       },
-      // Static public assets: favicon, icons, images
-      {
-        source: '/(favicon\\.ico|favicon\\.png|apple-touch-icon\\.png|icon\\.png)',
-        headers: [
-          { key: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
-        ],
-      },
-      {
-        source: '/assets/(.*)',
-        headers: [
-          { key: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
-        ],
-      },
-      // Fonts (if served from /public/fonts)
-      {
-        source: '/(.*)\\.(woff2|woff|ttf|otf)$',
-        headers: [
-          { key: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
-          { key: 'Access-Control-Allow-Origin', value: '*' },
-        ],
-      },
+
       {
         source: '/(.*)',
         headers: [
