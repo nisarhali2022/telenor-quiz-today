@@ -1,3 +1,10 @@
+import { Fragment } from 'react'
+import AdImage from '@/components/ads/AdImage'
+
+// A small image ad after every 2 questions (never after the last question),
+// padded and labelled so it can't be mistaken for an answer option.
+const QUESTIONS_PER_AD = 2
+
 export default function QuizAnswerCards({ questions }) {
   if (!questions?.length) {
     return (
@@ -20,8 +27,8 @@ export default function QuizAnswerCards({ questions }) {
   return (
     <div className="space-y-5 my-6">
       {questions.map((q, i) => (
+        <Fragment key={i}>
         <div
-          key={i}
           className="overflow-hidden rounded-xl border border-border bg-white shadow-sm"
         >
           <div className="flex items-center gap-3 bg-primary px-5 py-3">
@@ -82,6 +89,10 @@ export default function QuizAnswerCards({ questions }) {
             </div>
           </div>
         </div>
+        {(i + 1) % QUESTIONS_PER_AD === 0 && i < questions.length - 1 ? (
+          <AdImage className="py-4" placementKey={`quiz-after-${i + 1}`} />
+        ) : null}
+        </Fragment>
       ))}
     </div>
   )

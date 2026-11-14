@@ -13,10 +13,12 @@ export default function AdBanner({
   slot,
   className = '',
   eager = position === 'top',
+  variant = 'responsive',
 }) {
   const { enabled, publisherId } = useAdSenseSettings()
   const resolvedSlot = slot || AD_POSITIONS[position] || AD_SLOTS.DISPLAY
   const collapseUnfilled = position !== 'top'
+  const isHorizontal = variant === 'horizontal'
   const isConfigured =
     enabled === true &&
     publisherId &&
@@ -25,19 +27,25 @@ export default function AdBanner({
 
   if (!isConfigured) return null
 
+  // Horizontal banners (top/bottom of page) reserve a short leaderboard-sized
+  // space instead of the 250px box used by the in-page responsive banner.
+  const sizeClass = isHorizontal
+    ? 'min-h-[100px] sm:min-h-[90px]'
+    : 'min-h-[250px] sm:min-h-[120px]'
+
   return (
     <div
-      className={`my-6 min-h-[250px] w-full overflow-hidden sm:min-h-[120px] ${className}`}
+      className={`my-6 w-full overflow-hidden ${sizeClass} ${className}`}
       aria-label="Advertisement"
       data-ad-container
       data-collapse-unfilled={collapseUnfilled ? 'true' : 'false'}
     >
       <LazyAdSenseUnit
         slot={resolvedSlot}
-        format="auto"
+        format={isHorizontal ? 'horizontal' : 'auto'}
         fullWidthResponsive
         eager={eager}
-        placementKey={`banner-${position}-${resolvedSlot}`}
+        placementKey={`banner-${position}-${variant}-${resolvedSlot}`}
       />
     </div>
   )

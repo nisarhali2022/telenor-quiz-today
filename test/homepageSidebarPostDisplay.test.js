@@ -39,7 +39,7 @@ test('homepage restores the shared sidebar after the article inside Suspense', (
     /getLatestPosts|getCategories|getCachedPopularPosts/
   )
   assert.match(source, /import Sidebar from '@\/components\/layout\/Sidebar'/)
-  assert.match(source, /import \{ Suspense \} from 'react'/)
+  assert.match(source, /import \{ Fragment, Suspense \} from 'react'/)
   assert.match(source, /<\/article>\s*<Suspense fallback=\{<LoadingSpinner size="lg" className="py-10" \/>\}>\s*<Sidebar \/>\s*<\/Suspense>/)
   assert.equal((source.match(/<Sidebar\b/g) || []).length, 1)
   assert.match(source, /getHomeTemplate\(\)/)

@@ -1,4 +1,4 @@
-import { Suspense } from 'react'
+import { Fragment, Suspense } from 'react'
 import {
   formatCmsTemplate,
   getCurrentQuiz,
@@ -25,7 +25,7 @@ import {
   buildHomepageFaqSchema,
   extractVisibleHomepageFaqs,
 } from '@/lib/homeFaqs'
-import { normalizeCmsContentLinks } from '@/lib/utils'
+import { normalizeCmsContentLinks, splitContentForAds } from '@/lib/utils'
 
 import Sidebar from '@/components/layout/Sidebar'
 import LoadingSpinner from '@/components/ui/LoadingSpinner'
@@ -33,6 +33,8 @@ import QuizAnswerCards from '@/components/home/QuizAnswerCards'
 import LatestNewsGrid from '@/components/home/LatestNewsGrid'
 import TableOfContents from '@/components/posts/TableOfContents'
 import AdBanner from '@/components/ads/AdBanner'
+import AdInArticle from '@/components/ads/AdInArticle'
+import SideRailAds from '@/components/ads/SideRailAds'
 
 export const revalidate = 3600
 
@@ -102,6 +104,10 @@ export default async function HomePage() {
     isPartOf: { '@id': `${SITE_CONFIG.siteUrl}/#website` },
     dateModified: getSeoKarachiDayStartISO(),
   }
+  // Image ad after every 3rd top-level paragraph of the long homepage text, max 4.
+  const afterContentChunks = afterContent.html
+    ? splitContentForAds(afterContent.html, { every: 3, max: 4 })
+    : []
   const visibleFaqs = extractVisibleHomepageFaqs(afterContent.html)
   const faqSchema = buildHomepageFaqSchema(visibleFaqs, homeCanonical)
 
@@ -117,7 +123,9 @@ export default async function HomePage() {
           dangerouslySetInnerHTML={{ __html: serializeJsonLd(faqSchema) }}
         />
       ) : null}
+      <SideRailAds placementKey="home" />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <AdBanner position="top" variant="horizontal" />
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-8">
           <article className="min-w-0">
             {beforeContent.html ? (
@@ -148,11 +156,22 @@ export default async function HomePage() {
               heading={LATEST_NEWS_HEADING}
             />
 
-            {afterContent.html ? (
-              <div
-                className="article-content homepage-content render-deferred mt-8"
-                dangerouslySetInnerHTML={{ __html: afterContent.html }}
-              />
+            {afterContentChunks.length > 0 ? (
+              <div className="render-deferred mt-8">
+                {afterContentChunks.map((chunk, index) => (
+                  <Fragment key={`home-content-${index}`}>
+                    {index > 0 ? (
+                      <AdInArticle placementKey={`home-${index}`} />
+                    ) : null}
+                    {chunk ? (
+                      <div
+                        className="article-content homepage-content"
+                        dangerouslySetInnerHTML={{ __html: chunk }}
+                      />
+                    ) : null}
+                  </Fragment>
+                ))}
+              </div>
             ) : null}
           </article>
 
@@ -160,6 +179,7 @@ export default async function HomePage() {
             <Sidebar />
           </Suspense>
         </div>
+        <AdBanner position="bottom" variant="horizontal" />
       </div>
     </>
   )

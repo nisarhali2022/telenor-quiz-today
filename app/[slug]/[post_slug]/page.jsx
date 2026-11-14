@@ -1,11 +1,11 @@
 import { notFound, permanentRedirect } from 'next/navigation';
-import { Suspense } from 'react';
+import { Fragment, Suspense } from 'react';
 import { getPostBySlug, getRelatedPosts } from '@/lib/cms';
 import { SITE_CONFIG } from '@/lib/constants';
 import {
   getFirstCategory,
   truncateText,
-  injectAdAfterParagraph,
+  splitContentForAds,
   getAuthorPath,
   getFeaturedImageUrl,
   getPostAuthor,
@@ -21,7 +21,9 @@ import PostMeta from '@/components/posts/PostMeta';
 import PostCard from '@/components/posts/PostCard';
 import TableOfContents from '@/components/posts/TableOfContents';
 import { generateTocAndInjectIds } from '@/lib/toc';
+import AdBanner from '@/components/ads/AdBanner';
 import AdInArticle from '@/components/ads/AdInArticle';
+import SideRailAds from '@/components/ads/SideRailAds';
 import AdMultiplex from '@/components/ads/AdMultiplex';
 import ShareButtons from '@/components/ui/ShareButtons';
 import Sidebar from '@/components/layout/Sidebar';
@@ -85,14 +87,8 @@ export default async function PostPage({ params }) {
   const { modifiedHtml, toc } = generateTocAndInjectIds(optimizedHtml);
   const titleText = toPlainText(post.title?.rendered);
   const tocWithTitle = [{ id: 'article-title', text: titleText, level: 1 }, ...toc];
-  const adMarker = '<!--AD_IN_ARTICLE-->';
-  const adInsertion = injectAdAfterParagraph(modifiedHtml, adMarker, {
-    afterParagraph: 3,
-    minParagraphs: 4,
-  });
-  const [beforeAd, afterAd = ''] = adInsertion.inserted
-    ? adInsertion.html.split(adMarker)
-    : [modifiedHtml, ''];
+  // Image ad after every 3rd top-level paragraph, at most 4 per article.
+  const contentChunks = splitContentForAds(modifiedHtml, { every: 3, max: 4 });
 
   const author = getPostAuthor(post);
   const authorPath = getAuthorPath(author);
@@ -145,7 +141,9 @@ export default async function PostPage({ params }) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(articleSchema) }}
       />
+      <SideRailAds placementKey={`article-${post_slug}`} />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <AdBanner position="top" variant="horizontal" />
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-8">
           <article className="min-w-0">
             <Breadcrumbs
@@ -161,9 +159,19 @@ export default async function PostPage({ params }) {
             <PostMeta post={post} showDate={false} />
             <div className="mt-5 mb-6"><FeaturedImage post={post} priority /></div>
             <TableOfContents toc={tocWithTitle} />
-            <div className="article-content prose prose-lg max-w-none prose-headings:font-heading prose-headings:text-text-primary prose-a:text-accent hover:prose-a:underline prose-img:rounded-lg prose-img:shadow-sm prose-blockquote:border-l-4 prose-blockquote:border-accent" dangerouslySetInnerHTML={{ __html: beforeAd }} />
-            {adInsertion.inserted ? <AdInArticle /> : null}
-            {afterAd && <div className="article-content prose prose-lg max-w-none prose-headings:font-heading prose-headings:text-text-primary prose-a:text-accent hover:prose-a:underline prose-img:rounded-lg prose-img:shadow-sm" dangerouslySetInnerHTML={{ __html: afterAd }} />}
+            {contentChunks.map((chunk, index) => (
+              <Fragment key={`content-${index}`}>
+                {index > 0 ? (
+                  <AdInArticle placementKey={`${post_slug}-${index}`} />
+                ) : null}
+                {chunk ? (
+                  <div
+                    className="article-content prose prose-lg max-w-none prose-headings:font-heading prose-headings:text-text-primary prose-a:text-accent hover:prose-a:underline prose-img:rounded-lg prose-img:shadow-sm prose-blockquote:border-l-4 prose-blockquote:border-accent"
+                    dangerouslySetInnerHTML={{ __html: chunk }}
+                  />
+                ) : null}
+              </Fragment>
+            ))}
             <AuthorBox post={post} />
             <ShareButtons title={toPlainText(post.title?.rendered)} url={publicPostUrl} />
             {relatedPosts.length > 0 && (
@@ -180,6 +188,7 @@ export default async function PostPage({ params }) {
           </article>
           <Suspense fallback={<LoadingSpinner size="lg" className="py-10" />}><Sidebar /></Suspense>
         </div>
+        <AdBanner position="bottom" variant="horizontal" />
       </div>
     </>
   );

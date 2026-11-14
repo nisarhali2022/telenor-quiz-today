@@ -74,7 +74,7 @@ export default function AdSenseUnit({
         style={{ display: 'block', ...style }}
         data-ad-client={publisherId}
         data-ad-slot={slot}
-        data-ad-format={format}
+        data-ad-format={format || undefined}
         data-ad-layout={layout}
         data-ad-layout-key={layoutKey}
         data-full-width-responsive={fullWidthResponsive ? 'true' : undefined}

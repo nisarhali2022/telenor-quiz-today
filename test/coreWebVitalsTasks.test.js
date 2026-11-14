@@ -20,7 +20,7 @@ test('homepage defers only the CMS content after Latest News', () => {
 
   assert.match(
     source,
-    /className="article-content homepage-content render-deferred mt-8"[\s\S]*afterContent\.html/
+    /className="render-deferred mt-8"[\s\S]*afterContentChunks\.map/
   )
   assert.match(source, /<LatestNewsGrid/)
   assert.doesNotMatch(source, /<LatestNewsGrid[^>]*className="[^"]*render-deferred/)

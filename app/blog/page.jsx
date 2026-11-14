@@ -8,6 +8,7 @@ import Pagination from '@/components/navigation/Pagination';
 import Breadcrumbs from '@/components/navigation/Breadcrumbs';
 import AdBanner from '@/components/ads/AdBanner';
 import AdInFeed from '@/components/ads/AdInFeed';
+import SideRailAds from '@/components/ads/SideRailAds';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import {
   buildMetadata,
@@ -88,6 +89,8 @@ export default async function BlogPage({ searchParams }) {
           <Sidebar />
         </Suspense>
       </div>
+      <AdBanner position="bottom" variant="horizontal" />
+      <SideRailAds placementKey={`blog-${currentPage}`} />
     </div>
   );
 }

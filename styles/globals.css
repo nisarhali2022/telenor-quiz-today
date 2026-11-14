@@ -122,6 +122,11 @@
     margin-bottom: 0.75rem;
   }
 
+  /* Fixed-size image ads: hide the label and reserved box when Google has no ad. */
+  .ad-image[data-ad-container-status="unfilled"] {
+    display: none;
+  }
+
   .article-content {
     font-size: 16px;
   }
