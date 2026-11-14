@@ -122,6 +122,12 @@
     margin-bottom: 0.75rem;
   }
 
+  /* Google keeps the <ins> at full height even when it has no ad to show
+     (e.g. Multiplex stays ~355px tall). Hide unfilled units, per AdSense docs. */
+  ins.adsbygoogle[data-ad-status="unfilled"] {
+    display: none !important;
+  }
+
   /* Fixed-size image ads: hide the label and reserved box when Google has no ad. */
   .ad-image[data-ad-container-status="unfilled"] {
     display: none;
