@@ -1,9 +1,12 @@
 import { Fragment } from 'react'
 import AdImage from '@/components/ads/AdImage'
 
-// A small image ad after every 2 questions (never after the last question),
-// padded and labelled so it can't be mistaken for an answer option.
-const QUESTIONS_PER_AD = 2
+// A small image ad after questions 1, 3, 5, ... but never after the last
+// question (the homepage banner already follows the quiz). Padded and labelled
+// so it can't be mistaken for an answer option.
+function hasAdAfterQuestion(index, total) {
+  return index % 2 === 0 && index < total - 1
+}
 
 export default function QuizAnswerCards({ questions }) {
   if (!questions?.length) {
@@ -89,7 +92,7 @@ export default function QuizAnswerCards({ questions }) {
             </div>
           </div>
         </div>
-        {(i + 1) % QUESTIONS_PER_AD === 0 && i < questions.length - 1 ? (
+        {hasAdAfterQuestion(i, questions.length) ? (
           <AdImage className="py-4" placementKey={`quiz-after-${i + 1}`} />
         ) : null}
         </Fragment>

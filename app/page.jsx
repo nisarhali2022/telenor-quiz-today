@@ -33,6 +33,7 @@ import QuizAnswerCards from '@/components/home/QuizAnswerCards'
 import LatestNewsGrid from '@/components/home/LatestNewsGrid'
 import TableOfContents from '@/components/posts/TableOfContents'
 import AdBanner from '@/components/ads/AdBanner'
+import AdImage from '@/components/ads/AdImage'
 import AdInArticle from '@/components/ads/AdInArticle'
 import SideRailAds from '@/components/ads/SideRailAds'
 
@@ -134,6 +135,8 @@ export default async function HomePage() {
                 dangerouslySetInnerHTML={{ __html: beforeContent.html }}
               />
             ) : null}
+
+            <AdImage className="my-5" placementKey="home-above-toc" />
 
             <TableOfContents toc={toc} />
 

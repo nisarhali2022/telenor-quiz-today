@@ -100,8 +100,9 @@ test('homepage uses top, quiz, mid, in-text, bottom, and rail placements', () =>
   assert.match(home, /splitContentForAds\(afterContent\.html, \{ every: 3, max: 4 \}\)/)
   assert.match(home, /<SideRailAds placementKey="home" \/>/)
 
-  assert.match(quiz, /const QUESTIONS_PER_AD = 2/)
-  assert.match(quiz, /i < questions\.length - 1/)
+  assert.ok(home.indexOf('<AdImage className="my-5" placementKey="home-above-toc"') < home.indexOf('<TableOfContents'))
+  assert.match(quiz, /return index % 2 === 0 && index < total - 1/)
+  assert.match(quiz, /hasAdAfterQuestion\(i, questions\.length\)/)
 })
 
 test('archive routes keep in-feed ads and add bottom banners and rails', () => {
