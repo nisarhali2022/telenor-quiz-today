@@ -99,6 +99,11 @@ test('homepage uses top, quiz, mid, in-text, bottom, and rail placements', () =>
   assert.ok(home.indexOf('</Suspense>') < home.indexOf('<AdBanner position="bottom"'))
   assert.match(home, /splitContentForAds\(afterContent\.html, \{ every: 3, max: 4 \}\)/)
   assert.match(home, /<SideRailAds placementKey="home" \/>/)
+  // Phones: no ads below the banner under the quiz.
+  assert.match(home, /const MOBILE_HIDDEN = 'hidden md:block'/)
+  assert.match(home, /<div className=\{MOBILE_HIDDEN\}>\s*<AdInArticle/)
+  assert.match(home, /<AdBanner position="bottom" variant="horizontal" className=\{MOBILE_HIDDEN\} \/>/)
+  assert.match(read('components/ads/AdBanner.jsx'), /const collapseUnfilled = true/)
 
   assert.ok(home.indexOf('<AdImage className="my-5" placementKey="home-above-toc"') < home.indexOf('<TableOfContents'))
   assert.match(quiz, /return index % 2 === 0 && index < total - 1/)

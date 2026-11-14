@@ -17,7 +17,9 @@ export default function AdBanner({
 }) {
   const { enabled, publisherId } = useAdSenseSettings()
   const resolvedSlot = slot || AD_POSITIONS[position] || AD_SLOTS.DISPLAY
-  const collapseUnfilled = position !== 'top'
+  // Every banner, including the top one, collapses when Google has no ad, so
+  // an empty slot never leaves a blank gap (seen above the title on mobile).
+  const collapseUnfilled = true
   const isHorizontal = variant === 'horizontal'
   const isConfigured =
     enabled === true &&

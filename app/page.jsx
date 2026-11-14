@@ -39,6 +39,10 @@ import SideRailAds from '@/components/ads/SideRailAds'
 
 export const revalidate = 3600
 
+// Homepage ads below the quiz are skipped on phones (< 768px): most mobile
+// visitors leave after the answers, and fewer requests improve mobile fill.
+const MOBILE_HIDDEN = 'hidden md:block'
+
 export async function generateMetadata() {
   const home = await getHomeTemplate()
   const cmsMetadata = getCmsMetadata(home)
@@ -164,7 +168,11 @@ export default async function HomePage() {
                 {afterContentChunks.map((chunk, index) => (
                   <Fragment key={`home-content-${index}`}>
                     {index > 0 ? (
-                      <AdInArticle placementKey={`home-${index}`} />
+                      // Phones only get ads from the top down to just below the
+                      // quiz; hidden units never load (no ad request).
+                      <div className={MOBILE_HIDDEN}>
+                        <AdInArticle placementKey={`home-${index}`} />
+                      </div>
                     ) : null}
                     {chunk ? (
                       <div
@@ -182,7 +190,7 @@ export default async function HomePage() {
             <Sidebar />
           </Suspense>
         </div>
-        <AdBanner position="bottom" variant="horizontal" />
+        <AdBanner position="bottom" variant="horizontal" className={MOBILE_HIDDEN} />
       </div>
     </>
   )
