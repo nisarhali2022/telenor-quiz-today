@@ -42,7 +42,7 @@ test('ad slots are static literal values', () => {
   assert.match(constants, /DISPLAY:\s*'4404658448'/)
   assert.match(constants, /IN_FEED:\s*'2662030738'/)
   assert.match(constants, /IN_ARTICLE:\s*'4213795873'/)
-  assert.match(constants, /MULTIPLEX:\s*'1587632539'/)
+  assert.match(constants, /MULTIPLEX:\s*'9344075264'/)
 })
 
 test('adsense is controlled centrally by public CMS settings', () => {

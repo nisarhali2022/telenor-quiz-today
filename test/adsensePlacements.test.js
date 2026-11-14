@@ -37,7 +37,7 @@ test('each manual ad format emits its required AdSense attributes', () => {
   const multiplex = read('components/ads/AdMultiplex.jsx')
 
   assert.match(constants, /DISPLAY:\s*'4404658448'/)
-  assert.match(constants, /MULTIPLEX:\s*'1587632539'/)
+  assert.match(constants, /MULTIPLEX:\s*'9344075264'/)
   assert.match(unit, /data-ad-format=\{format \|\| undefined\}/)
   assert.match(unit, /data-ad-layout=\{layout\}/)
   assert.match(unit, /data-full-width-responsive=\{fullWidthResponsive/)
