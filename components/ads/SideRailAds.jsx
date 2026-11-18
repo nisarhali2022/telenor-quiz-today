@@ -3,10 +3,10 @@ import AdImage from './AdImage'
 // 160x600 rails beside the content column. Hidden (display: none) on screens
 // too narrow to fit them, so the lazy unit never loads there.
 // - default: beside the 1280px (max-w-7xl) column, shown from 1660px
-// - narrow:  beside the 600px homepage column, shown from 1000px
+// - narrow:  beside the 700px homepage column, shown from 1100px
 const LAYOUTS = {
   wide: { offset: 'calc(50% - 640px - 180px)', visibleClass: 'min-[1660px]:block' },
-  narrow: { offset: 'calc(50% - 300px - 180px)', visibleClass: 'min-[1000px]:block' },
+  narrow: { offset: 'calc(50% - 350px - 180px)', visibleClass: 'min-[1100px]:block' },
 }
 
 export default function SideRailAds({ placementKey = 'page', narrow = false }) {

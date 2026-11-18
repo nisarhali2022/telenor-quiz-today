@@ -85,7 +85,7 @@ test('side rails only render on wide screens', () => {
 
   assert.match(rails, /className=\{`fixed top-28 z-10 hidden \$\{visibleClass\}`\}/)
   assert.match(rails, /visibleClass: 'min-\[1660px\]:block'/)
-  assert.match(rails, /visibleClass: 'min-\[1000px\]:block'/)
+  assert.match(rails, /visibleClass: 'min-\[1100px\]:block'/)
   assert.equal((rails.match(/<AdImage width=\{160\} height=\{600\}/g) || []).length, 2)
 })
 

@@ -120,8 +120,8 @@ export default async function HomePage() {
         />
       ) : null}
       <SideRailAds placementKey="home" narrow />
-      {/* Single centered 600px column; the homepage has no sidebar. */}
-      <div className="mx-auto max-w-[632px] px-4 py-6">
+      {/* Single centered 700px column; the homepage has no sidebar. */}
+      <div className="mx-auto max-w-[732px] px-4 py-6">
         <AdBanner position="top" variant="horizontal" />
         <div>
           <article className="min-w-0">
