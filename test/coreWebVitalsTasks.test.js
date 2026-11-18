@@ -26,12 +26,12 @@ test('homepage defers only the CMS content after Latest News', () => {
   assert.doesNotMatch(source, /<LatestNewsGrid[^>]*className="[^"]*render-deferred/)
 })
 
-test('homepage root preserves the responsive article and sidebar grid', () => {
+test('homepage root is a single centered 600px content column', () => {
   const source = read('app/page.jsx')
 
   assert.match(source, /return \(\s*<>/)
   assert.match(source, /<article className="min-w-0">/)
-  assert.match(source, /<div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">/)
-  assert.match(source, /grid grid-cols-1 lg:grid-cols-\[minmax\(0,1fr\)_320px\] gap-8/)
-  assert.doesNotMatch(source, /max-w-\[900px\]/)
+  // 632px max width minus 16px padding on each side = 600px of content.
+  assert.match(source, /<div className="mx-auto max-w-\[632px\] px-4 py-6">/)
+  assert.doesNotMatch(source, /lg:grid-cols-\[minmax\(0,1fr\)_320px\]/)
 })

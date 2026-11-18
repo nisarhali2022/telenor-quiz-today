@@ -83,7 +83,9 @@ test('manual ad wrappers honor CMS settings and reserve their space', () => {
 test('side rails only render on wide screens', () => {
   const rails = read('components/ads/SideRailAds.jsx')
 
-  assert.match(rails, /hidden min-\[1660px\]:block/)
+  assert.match(rails, /className=\{`fixed top-28 z-10 hidden \$\{visibleClass\}`\}/)
+  assert.match(rails, /visibleClass: 'min-\[1660px\]:block'/)
+  assert.match(rails, /visibleClass: 'min-\[1000px\]:block'/)
   assert.equal((rails.match(/<AdImage width=\{160\} height=\{600\}/g) || []).length, 2)
 })
 
@@ -97,7 +99,7 @@ test('homepage keeps ads in the top part only (down to the banner below the quiz
   assert.equal((home.match(/<AdBanner\b/g) || []).length, 2)
   // Latest News and the long CMS text below it carry no ads.
   assert.doesNotMatch(home, /AdInArticle|splitContentForAds|position="bottom"/)
-  assert.match(home, /<SideRailAds placementKey="home" \/>/)
+  assert.match(home, /<SideRailAds placementKey="home" narrow \/>/)
 
   assert.ok(home.indexOf('<AdImage className="my-5" placementKey="home-above-toc"') < home.indexOf('<TableOfContents'))
   assert.match(quiz, /return index % 2 === 0 && index < total - 1/)

@@ -31,17 +31,14 @@ test('homepage Latest News uses a lead, two stacked cards, and three bottom card
   assert.match(source, /href="\/blog"/)
 })
 
-test('homepage restores the shared sidebar after the article inside Suspense', () => {
+test('homepage has no sidebar (no Recent Posts, Popular Posts, or Categories)', () => {
   const source = read('app/page.jsx')
 
   assert.doesNotMatch(
     source,
     /getLatestPosts|getCategories|getCachedPopularPosts/
   )
-  assert.match(source, /import Sidebar from '@\/components\/layout\/Sidebar'/)
-  assert.match(source, /import \{ Suspense \} from 'react'/)
-  assert.match(source, /<\/article>\s*<Suspense fallback=\{<LoadingSpinner size="lg" className="py-10" \/>\}>\s*<Sidebar \/>\s*<\/Suspense>/)
-  assert.equal((source.match(/<Sidebar\b/g) || []).length, 1)
+  assert.doesNotMatch(source, /Sidebar/)
   assert.match(source, /getHomeTemplate\(\)/)
   assert.match(source, /getCurrentQuiz\(\)/)
 })

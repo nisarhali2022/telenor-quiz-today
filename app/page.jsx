@@ -1,4 +1,3 @@
-import { Suspense } from 'react'
 import {
   formatCmsTemplate,
   getCurrentQuiz,
@@ -27,8 +26,6 @@ import {
 } from '@/lib/homeFaqs'
 import { normalizeCmsContentLinks } from '@/lib/utils'
 
-import Sidebar from '@/components/layout/Sidebar'
-import LoadingSpinner from '@/components/ui/LoadingSpinner'
 import QuizAnswerCards from '@/components/home/QuizAnswerCards'
 import LatestNewsGrid from '@/components/home/LatestNewsGrid'
 import TableOfContents from '@/components/posts/TableOfContents'
@@ -122,10 +119,11 @@ export default async function HomePage() {
           dangerouslySetInnerHTML={{ __html: serializeJsonLd(faqSchema) }}
         />
       ) : null}
-      <SideRailAds placementKey="home" />
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <SideRailAds placementKey="home" narrow />
+      {/* Single centered 600px column; the homepage has no sidebar. */}
+      <div className="mx-auto max-w-[632px] px-4 py-6">
         <AdBanner position="top" variant="horizontal" />
-        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-8">
+        <div>
           <article className="min-w-0">
             {beforeContent.html ? (
               <div
@@ -164,10 +162,6 @@ export default async function HomePage() {
               />
             ) : null}
           </article>
-
-          <Suspense fallback={<LoadingSpinner size="lg" className="py-10" />}>
-            <Sidebar />
-          </Suspense>
         </div>
       </div>
     </>
