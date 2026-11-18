@@ -24,8 +24,7 @@ test('the CMS rich-text field includes a linked table of contents before the qui
   assert.match(source, /prepareHomeContent\(beforeHtml, usedAnchorIds\)/)
   assert.match(source, /<TableOfContents toc=\{toc\} \/>/)
   assert.match(source, /dangerouslySetInnerHTML=\{\{ __html: quizHeadingContent\.html \}\}/)
-  assert.match(source, /splitContentForAds\(afterContent\.html/)
-  assert.match(source, /dangerouslySetInnerHTML=\{\{ __html: chunk \}\}/)
+  assert.match(source, /dangerouslySetInnerHTML=\{\{ __html: afterContent\.html \}\}/)
 })
 
 test('homepage SEO and JSON-LD use the same CMS canonical and date-aware content', () => {

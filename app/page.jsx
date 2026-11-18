@@ -1,4 +1,4 @@
-import { Fragment, Suspense } from 'react'
+import { Suspense } from 'react'
 import {
   formatCmsTemplate,
   getCurrentQuiz,
@@ -25,7 +25,7 @@ import {
   buildHomepageFaqSchema,
   extractVisibleHomepageFaqs,
 } from '@/lib/homeFaqs'
-import { normalizeCmsContentLinks, splitContentForAds } from '@/lib/utils'
+import { normalizeCmsContentLinks } from '@/lib/utils'
 
 import Sidebar from '@/components/layout/Sidebar'
 import LoadingSpinner from '@/components/ui/LoadingSpinner'
@@ -34,14 +34,12 @@ import LatestNewsGrid from '@/components/home/LatestNewsGrid'
 import TableOfContents from '@/components/posts/TableOfContents'
 import AdBanner from '@/components/ads/AdBanner'
 import AdImage from '@/components/ads/AdImage'
-import AdInArticle from '@/components/ads/AdInArticle'
 import SideRailAds from '@/components/ads/SideRailAds'
 
-export const revalidate = 3600
+// Homepage ads stay in the top part only (title, TOC, quiz, banner below the
+// quiz). Latest News and the long CMS text below it are ad-free.
 
-// Homepage ads below the quiz are skipped on phones (< 768px): most mobile
-// visitors leave after the answers, and fewer requests improve mobile fill.
-const MOBILE_HIDDEN = 'hidden md:block'
+export const revalidate = 3600
 
 export async function generateMetadata() {
   const home = await getHomeTemplate()
@@ -109,10 +107,6 @@ export default async function HomePage() {
     isPartOf: { '@id': `${SITE_CONFIG.siteUrl}/#website` },
     dateModified: getSeoKarachiDayStartISO(),
   }
-  // Image ad after every 3rd top-level paragraph of the long homepage text, max 4.
-  const afterContentChunks = afterContent.html
-    ? splitContentForAds(afterContent.html, { every: 3, max: 4 })
-    : []
   const visibleFaqs = extractVisibleHomepageFaqs(afterContent.html)
   const faqSchema = buildHomepageFaqSchema(visibleFaqs, homeCanonical)
 
@@ -163,26 +157,11 @@ export default async function HomePage() {
               heading={LATEST_NEWS_HEADING}
             />
 
-            {afterContentChunks.length > 0 ? (
-              <div className="render-deferred mt-8">
-                {afterContentChunks.map((chunk, index) => (
-                  <Fragment key={`home-content-${index}`}>
-                    {index > 0 ? (
-                      // Phones only get ads from the top down to just below the
-                      // quiz; hidden units never load (no ad request).
-                      <div className={MOBILE_HIDDEN}>
-                        <AdInArticle placementKey={`home-${index}`} />
-                      </div>
-                    ) : null}
-                    {chunk ? (
-                      <div
-                        className="article-content homepage-content"
-                        dangerouslySetInnerHTML={{ __html: chunk }}
-                      />
-                    ) : null}
-                  </Fragment>
-                ))}
-              </div>
+            {afterContent.html ? (
+              <div
+                className="article-content homepage-content render-deferred mt-8"
+                dangerouslySetInnerHTML={{ __html: afterContent.html }}
+              />
             ) : null}
           </article>
 
@@ -190,7 +169,6 @@ export default async function HomePage() {
             <Sidebar />
           </Suspense>
         </div>
-        <AdBanner position="bottom" variant="horizontal" className={MOBILE_HIDDEN} />
       </div>
     </>
   )

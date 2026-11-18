@@ -88,21 +88,17 @@ test('side rails only render on wide screens', () => {
   assert.equal((rails.match(/<AdImage width=\{160\} height=\{600\}/g) || []).length, 2)
 })
 
-test('homepage uses top, quiz, mid, in-text, bottom, and rail placements', () => {
+test('homepage keeps ads in the top part only (down to the banner below the quiz)', () => {
   const home = read('app/page.jsx')
   const quiz = read('components/home/QuizAnswerCards.jsx')
 
   assert.ok(home.indexOf('<AdBanner position="top"') < home.indexOf('<QuizAnswerCards'))
   assert.ok(home.indexOf('<QuizAnswerCards') < home.indexOf('<AdBanner position="mid"'))
   assert.ok(home.indexOf('<AdBanner position="mid"') < home.indexOf('<LatestNewsGrid'))
-  assert.ok(home.indexOf('<LatestNewsGrid') < home.indexOf('<AdInArticle'))
-  assert.ok(home.indexOf('</Suspense>') < home.indexOf('<AdBanner position="bottom"'))
-  assert.match(home, /splitContentForAds\(afterContent\.html, \{ every: 3, max: 4 \}\)/)
+  assert.equal((home.match(/<AdBanner\b/g) || []).length, 2)
+  // Latest News and the long CMS text below it carry no ads.
+  assert.doesNotMatch(home, /AdInArticle|splitContentForAds|position="bottom"/)
   assert.match(home, /<SideRailAds placementKey="home" \/>/)
-  // Phones: no ads below the banner under the quiz.
-  assert.match(home, /const MOBILE_HIDDEN = 'hidden md:block'/)
-  assert.match(home, /<div className=\{MOBILE_HIDDEN\}>\s*<AdInArticle/)
-  assert.match(home, /<AdBanner position="bottom" variant="horizontal" className=\{MOBILE_HIDDEN\} \/>/)
   assert.match(read('components/ads/AdBanner.jsx'), /const collapseUnfilled = true/)
 
   assert.ok(home.indexOf('<AdImage className="my-5" placementKey="home-above-toc"') < home.indexOf('<TableOfContents'))
