@@ -17,9 +17,6 @@ export default function AdBanner({
 }) {
   const { enabled, publisherId } = useAdSenseSettings()
   const resolvedSlot = slot || AD_POSITIONS[position] || AD_SLOTS.DISPLAY
-  // Every banner, including the top one, collapses when Google has no ad, so
-  // an empty slot never leaves a blank gap (seen above the title on mobile).
-  const collapseUnfilled = true
   const isHorizontal = variant === 'horizontal'
   const isConfigured =
     enabled === true &&
@@ -40,7 +37,6 @@ export default function AdBanner({
       className={`my-6 w-full overflow-hidden ${sizeClass} ${className}`}
       aria-label="Advertisement"
       data-ad-container
-      data-collapse-unfilled={collapseUnfilled ? 'true' : 'false'}
     >
       <LazyAdSenseUnit
         slot={resolvedSlot}

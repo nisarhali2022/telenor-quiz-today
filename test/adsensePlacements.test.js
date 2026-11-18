@@ -62,7 +62,7 @@ test('text-style in-article and in-feed units are replaced by image ads', () => 
   }
 })
 
-test('manual ad wrappers honor CMS settings and collapse unfilled units', () => {
+test('manual ad wrappers honor CMS settings and reserve their space', () => {
   for (const component of [
     'components/ads/AdBanner.jsx',
     'components/ads/AdImage.jsx',
@@ -76,9 +76,8 @@ test('manual ad wrappers honor CMS settings and collapse unfilled units', () => 
 
   assert.match(read('components/ads/LazyAdSenseUnit.jsx'), /rootMargin = '300px 0px'/)
   assert.match(read('components/ads/AdBanner.jsx'), /eager = position === 'top'/)
-  assert.match(read('components/ads/AdImage.jsx'), /data-collapse-unfilled="true"/)
-  assert.match(read('components/ads/AdMultiplex.jsx'), /data-collapse-unfilled="true"/)
-  assert.match(read('styles/globals.css'), /\.ad-image\[data-ad-container-status="unfilled"\]/)
+  assert.match(read('components/ads/AdImage.jsx'), /minHeight: `\$\{height\}px`/)
+  assert.match(read('components/ads/AdMultiplex.jsx'), /min-h-\[300px\]/)
 })
 
 test('side rails only render on wide screens', () => {
@@ -99,7 +98,6 @@ test('homepage keeps ads in the top part only (down to the banner below the quiz
   // Latest News and the long CMS text below it carry no ads.
   assert.doesNotMatch(home, /AdInArticle|splitContentForAds|position="bottom"/)
   assert.match(home, /<SideRailAds placementKey="home" \/>/)
-  assert.match(read('components/ads/AdBanner.jsx'), /const collapseUnfilled = true/)
 
   assert.ok(home.indexOf('<AdImage className="my-5" placementKey="home-above-toc"') < home.indexOf('<TableOfContents'))
   assert.match(quiz, /return index % 2 === 0 && index < total - 1/)

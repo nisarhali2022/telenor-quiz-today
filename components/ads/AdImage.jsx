@@ -28,7 +28,6 @@ export default function AdImage({
       className={`ad-image clear-both flex max-w-full flex-col items-center overflow-hidden ${className}`}
       aria-label="Advertisement"
       data-ad-container
-      data-collapse-unfilled="true"
     >
       <span className="ad-label mb-1 text-[11px] uppercase tracking-wide text-text-secondary">
         Advertisement

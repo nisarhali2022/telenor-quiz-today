@@ -59,15 +59,19 @@ test('adsense is controlled centrally by public CMS settings', () => {
   assert.match(adInArticle, /^'use client'/)
 })
 
-test('unfilled non-top ad containers can collapse after AdSense reports unfilled', () => {
+test('ad spots keep their reserved space when AdSense has no ad', () => {
   const adSenseUnit = read('components/ads/AdSenseUnit.jsx')
-  const adBanner = read('components/ads/AdBanner.jsx')
   const globals = read('styles/globals.css')
 
-  assert.match(adSenseUnit, /MutationObserver/)
-  assert.match(adSenseUnit, /data-ad-status/)
-  assert.match(adBanner, /data-collapse-unfilled/)
-  assert.match(globals, /data-ad-container-status="unfilled"/)
+  assert.doesNotMatch(adSenseUnit, /MutationObserver|collapseUnfilled/)
+  assert.doesNotMatch(globals, /data-ad-status="unfilled"|data-ad-container-status/)
+  for (const component of [
+    'components/ads/AdBanner.jsx',
+    'components/ads/AdImage.jsx',
+    'components/ads/AdMultiplex.jsx',
+  ]) {
+    assert.doesNotMatch(read(component), /data-collapse-unfilled/, component)
+  }
 })
 
 test('next image config allows all image quality values used by components', () => {

@@ -19,7 +19,6 @@ export default function AdMultiplex({ placementKey = 'article-end' }) {
       className="my-8 min-h-[300px] w-full overflow-hidden"
       aria-label="Advertisement"
       data-ad-container
-      data-collapse-unfilled="true"
     >
       <LazyAdSenseUnit
         slot={AD_SLOTS.MULTIPLEX}
