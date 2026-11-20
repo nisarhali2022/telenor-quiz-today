@@ -1,12 +1,21 @@
 'use client'
 
-import LazyAdSenseUnit from './LazyAdSenseUnit'
+import { useEffect, useRef, useState } from 'react'
+import AdImage from './AdImage'
 import {
   AD_POSITIONS,
   AD_SLOTS,
   hasConfiguredAdSlot,
 } from '@/lib/constants'
+import { pickBannerSize } from '@/lib/adSizes'
 import { useAdSenseSettings } from './AdSenseProvider'
+
+// Reserved height = tallest size this banner can use at that screen size,
+// plus the 21px "Advertisement" label, so it never grows after loading.
+const RESERVED_HEIGHT = {
+  horizontal: 'min-h-[121px]',
+  responsive: 'min-h-[271px] md:min-h-[111px]',
+}
 
 export default function AdBanner({
   position = 'top',
@@ -16,35 +25,36 @@ export default function AdBanner({
   variant = 'responsive',
 }) {
   const { enabled, publisherId } = useAdSenseSettings()
+  const containerRef = useRef(null)
+  const [size, setSize] = useState(null)
   const resolvedSlot = slot || AD_POSITIONS[position] || AD_SLOTS.DISPLAY
-  const isHorizontal = variant === 'horizontal'
   const isConfigured =
     enabled === true &&
     publisherId &&
     !publisherId.includes('XXXX') &&
     hasConfiguredAdSlot(resolvedSlot)
 
-  if (!isConfigured) return null
+  useEffect(() => {
+    if (!isConfigured || !containerRef.current) return
+    setSize(pickBannerSize(containerRef.current.clientWidth, variant))
+  }, [isConfigured, variant])
 
-  // Horizontal banners (top/bottom of page) reserve a short leaderboard-sized
-  // space instead of the 250px box used by the in-page responsive banner.
-  const sizeClass = isHorizontal
-    ? 'min-h-[100px] sm:min-h-[90px]'
-    : 'min-h-[250px] sm:min-h-[120px]'
+  if (!isConfigured) return null
 
   return (
     <div
-      className={`my-6 w-full overflow-hidden ${sizeClass} ${className}`}
-      aria-label="Advertisement"
-      data-ad-container
+      ref={containerRef}
+      className={`my-6 flex w-full justify-center overflow-hidden ${RESERVED_HEIGHT[variant] || RESERVED_HEIGHT.responsive} ${className}`}
     >
-      <LazyAdSenseUnit
-        slot={resolvedSlot}
-        format={isHorizontal ? 'horizontal' : 'auto'}
-        fullWidthResponsive
-        eager={eager}
-        placementKey={`banner-${position}-${variant}-${resolvedSlot}`}
-      />
+      {size ? (
+        <AdImage
+          width={size.width}
+          height={size.height}
+          slot={resolvedSlot}
+          eager={eager}
+          placementKey={`banner-${position}-${size.width}x${size.height}-${resolvedSlot}`}
+        />
+      ) : null}
     </div>
   )
 }

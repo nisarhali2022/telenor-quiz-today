@@ -63,14 +63,18 @@ test('ad spots keep their reserved space when AdSense has no ad', () => {
   const adSenseUnit = read('components/ads/AdSenseUnit.jsx')
   const globals = read('styles/globals.css')
 
-  assert.doesNotMatch(adSenseUnit, /MutationObserver|collapseUnfilled/)
+  // Unfilled spots are filled with a house promo, never collapsed or hidden.
+  assert.doesNotMatch(adSenseUnit, /collapseUnfilled/)
   assert.doesNotMatch(globals, /data-ad-status="unfilled"|data-ad-container-status/)
   for (const component of [
     'components/ads/AdBanner.jsx',
     'components/ads/AdImage.jsx',
     'components/ads/AdMultiplex.jsx',
   ]) {
-    assert.doesNotMatch(read(component), /data-collapse-unfilled/, component)
+    const source = read(component)
+    assert.doesNotMatch(source, /data-collapse-unfilled/, component)
+    // aria-label on a plain div is flagged by Lighthouse (prohibited ARIA).
+    assert.doesNotMatch(source, /aria-label=/, component)
   }
 })
 

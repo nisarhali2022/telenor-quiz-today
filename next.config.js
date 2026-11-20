@@ -37,6 +37,22 @@ const contentSecurityPolicyReportOnly = [
   "frame-src https://googleads.g.doubleclick.net https://tpc.googlesyndication.com",
 ].join('; ')
 
+// URL patterns from the old site that Google still crawls (Search Console: 404s).
+// Each points to the page that replaced it; CMS redirects are checked first.
+const LEGACY_URL_REDIRECTS = [
+  // /category/telecom/page/2 -> /telecom?page=2
+  { source: '/category/:slug/page/:page(\\d+)', destination: '/:slug?page=:page', permanent: true },
+  // /category/telecom -> /telecom
+  { source: '/category/:slug', destination: '/:slug', permanent: true },
+  // /blog/page/2, /telecom/page/3 -> /blog?page=2, /telecom?page=3
+  { source: '/:section/page/:page(\\d+)', destination: '/:section?page=:page', permanent: true },
+  // Old author URL -> current author page
+  { source: '/author/nisarhaligmail-com', destination: '/author/muhammad-shabbar', permanent: true },
+  // The daily quiz now lives on the homepage
+  { source: '/uncategorized', destination: '/', permanent: true },
+  { source: '/uncategorized/daily-quiz', destination: '/', permanent: true },
+]
+
 async function getCmsBuildRedirects() {
   const settings = {
     domain: process.env.CMS_SITE_DOMAIN,
@@ -71,6 +87,11 @@ async function getCmsBuildRedirects() {
 const nextConfig = {
   poweredByHeader: false,
   trailingSlash: false,
+  experimental: {
+    // Put the (small, ~8 KB) CSS directly into the HTML instead of a separate
+    // render-blocking request, so the first paint (FCP/LCP) happens sooner.
+    inlineCss: true,
+  },
   images: {
     formats: ['image/avif', 'image/webp'],
     deviceSizes: [320, 384, 420, 640, 750, 828, 1080, 1200],
@@ -98,12 +119,17 @@ const nextConfig = {
             key: 'Permissions-Policy',
             value: 'camera=(), geolocation=(), microphone=(), payment=(), usb=()',
           },
+          // Opt-in only (CSP_REPORT_ONLY=true): reports policy violations
+          // without blocking anything, so ads and analytics keep working.
+          ...(cspReportOnly
+            ? [{ key: 'Content-Security-Policy-Report-Only', value: contentSecurityPolicyReportOnly }]
+            : []),
         ],
       },
     ]
   },
   async redirects() {
-    return getCmsBuildRedirects()
+    return [...(await getCmsBuildRedirects()), ...LEGACY_URL_REDIRECTS]
   },
 }
 

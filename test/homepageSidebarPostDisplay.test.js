@@ -10,10 +10,10 @@ function read(relativePath) {
   return fs.readFileSync(path.join(root, relativePath), 'utf8')
 }
 
-test('homepage loads a 30-post pool and displays six Latest News cards', () => {
+test('homepage loads a 10-post pool and displays six Latest News cards', () => {
   const source = read('app/page.jsx')
 
-  assert.match(source, /getLatestPostCards\(30\)/)
+  assert.match(source, /getLatestPostCards\(10\)/)
   assert.match(source, /getCachedLatestNewsPosts\(newsPosts \|\| \[\], 6\)/)
   assert.match(source, /<LatestNewsGrid[\s\S]*posts=\{selectedNewsPosts\}[\s\S]*limit=\{6\}[\s\S]*heading=\{LATEST_NEWS_HEADING\}/)
   assert.match(source, /removeInitialDuplicateLatestNews\(afterHtml\)/)

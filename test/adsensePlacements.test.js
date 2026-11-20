@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { splitContentForAds } from '../lib/utils.js'
+import { pickBannerSize } from '../lib/adSizes.js'
 
 function read(path) {
   return readFileSync(path, 'utf8')
@@ -41,8 +42,10 @@ test('each manual ad format emits its required AdSense attributes', () => {
   assert.match(unit, /data-ad-format=\{format \|\| undefined\}/)
   assert.match(unit, /data-ad-layout=\{layout\}/)
   assert.match(unit, /data-full-width-responsive=\{fullWidthResponsive/)
-  assert.match(banner, /format=\{isHorizontal \? 'horizontal' : 'auto'\}/)
-  assert.match(banner, /fullWidthResponsive/)
+  // Banners are fixed-size image units now; responsive/full-width units let
+  // Google stretch the box on phones and caused layout shift.
+  assert.match(banner, /<AdImage\b/)
+  assert.doesNotMatch(banner, /fullWidthResponsive|format=/)
   // Image ads are fixed-size display units: no data-ad-format, explicit size.
   assert.match(image, /slot = AD_SLOTS\.DISPLAY/)
   assert.match(image, /format=\{null\}/)
@@ -78,15 +81,53 @@ test('manual ad wrappers honor CMS settings and reserve their space', () => {
   assert.match(read('components/ads/AdBanner.jsx'), /eager = position === 'top'/)
   assert.match(read('components/ads/AdImage.jsx'), /minHeight: `\$\{height\}px`/)
   assert.match(read('components/ads/AdMultiplex.jsx'), /min-h-\[300px\]/)
+  assert.match(read('components/ads/AdBanner.jsx'), /horizontal: 'min-h-\[121px\]'/)
+  assert.match(read('components/ads/AdBanner.jsx'), /responsive: 'min-h-\[271px\] md:min-h-\[111px\]'/)
+})
+
+test('banners pick a fixed size that fits the available width', () => {
+  assert.match(read('components/ads/AdBanner.jsx'), /pickBannerSize\(containerRef\.current\.clientWidth, variant\)/)
+
+  assert.deepEqual(pickBannerSize(343, 'horizontal'), { width: 320, height: 100 })
+  // Narrow space: the smaller 300x50 banner. If even that is wider than the
+  // space, AdImage shows the promo instead of a cropped Google ad.
+  assert.deepEqual(pickBannerSize(310, 'horizontal'), { width: 300, height: 50 })
+  assert.match(read('components/ads/AdImage.jsx'), /const useHouseAd = showHouseAd \|\| \(measured && !fits\)/)
+  assert.deepEqual(pickBannerSize(343, 'responsive'), { width: 300, height: 250 })
+  assert.deepEqual(pickBannerSize(700, 'horizontal'), { width: 468, height: 60 })
+  assert.deepEqual(pickBannerSize(1216, 'responsive'), { width: 728, height: 90 })
+})
+
+test('empty or blocked ad spots show a house promo instead of a blank box', () => {
+  const unit = read('components/ads/AdSenseUnit.jsx')
+  const house = read('components/ads/HouseAd.jsx')
+
+  assert.match(unit, /dataset\.adStatus === 'unfilled'/)
+  assert.match(unit, /report\('blocked'\)/)
+  for (const component of ['components/ads/AdImage.jsx', 'components/ads/AdMultiplex.jsx']) {
+    const source = read(component)
+    assert.match(source, /onUnfilled=\{\(\) => setShowHouseAd\(true\)\}/, component)
+    assert.match(source, /<HouseAd\b/, component)
+  }
+  // Internal links only, never made to look like a Google ad.
+  assert.doesNotMatch(house, /adsbygoogle|https?:\/\//)
 })
 
 test('side rails only render on wide screens', () => {
   const rails = read('components/ads/SideRailAds.jsx')
 
   assert.match(rails, /className=\{`fixed top-28 z-10 hidden \$\{visibleClass\}`\}/)
-  assert.match(rails, /visibleClass: 'min-\[1660px\]:block'/)
-  assert.match(rails, /visibleClass: 'min-\[1100px\]:block'/)
-  assert.equal((rails.match(/<AdImage width=\{160\} height=\{600\}/g) || []).length, 2)
+  // Homepage (700px column): 160x600 on 1100-1359px, 300x600 from 1360px.
+  assert.match(rails, /width: 160, offset: 'calc\(50% - 350px - 180px\)', visibleClass: 'min-\[1100px\]:block min-\[1360px\]:hidden'/)
+  assert.match(rails, /width: 300, offset: 'calc\(50% - 350px - 320px\)', visibleClass: 'min-\[1360px\]:block'/)
+  // Other pages (1280px column): 160x600 on 1660-1939px, 300x600 from 1940px.
+  assert.match(rails, /visibleClass: 'min-\[1660px\]:block min-\[1940px\]:hidden'/)
+  assert.match(rails, /visibleClass: 'min-\[1940px\]:block'/)
+  assert.match(rails, /height=\{600\}/)
+})
+
+test('CSS is inlined into the HTML to avoid a render-blocking request', () => {
+  assert.match(read('next.config.js'), /experimental: \{[\s\S]*inlineCss: true/)
 })
 
 test('homepage keeps ads in the top part only (down to the banner below the quiz)', () => {

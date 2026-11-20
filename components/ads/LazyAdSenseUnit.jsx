@@ -14,6 +14,7 @@ export default function LazyAdSenseUnit({
   eager = false,
   rootMargin = '300px 0px',
   placementKey,
+  onUnfilled,
 }) {
   const ref = useRef(null)
   const [shouldLoad, setShouldLoad] = useState(eager)
@@ -54,6 +55,7 @@ export default function LazyAdSenseUnit({
           fullWidthResponsive={fullWidthResponsive}
           style={style}
           placementKey={placementKey || `${slot}-${format}`}
+          onUnfilled={onUnfilled}
         />
       ) : null}
     </div>

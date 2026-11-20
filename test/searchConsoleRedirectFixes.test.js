@@ -46,3 +46,15 @@ test('deleted Search Console article URLs remain genuine not-found routes', () =
     assert.doesNotMatch(staticRedirects, new RegExp(slug))
   }
 })
+
+test('old WordPress URLs reported as 404 in Search Console redirect to their replacements', () => {
+  const config = readFileSync('next.config.js', 'utf8')
+
+  assert.match(config, /source: '\/category\/:slug\/page\/:page\(\\\\d\+\)', destination: '\/:slug\?page=:page'/)
+  assert.match(config, /source: '\/category\/:slug', destination: '\/:slug'/)
+  assert.match(config, /source: '\/:section\/page\/:page\(\\\\d\+\)', destination: '\/:section\?page=:page'/)
+  assert.match(config, /source: '\/author\/nisarhaligmail-com', destination: '\/author\/muhammad-shabbar'/)
+  assert.match(config, /source: '\/uncategorized\/daily-quiz', destination: '\/'/)
+  // CMS redirects come first so an editor's redirect always wins.
+  assert.match(config, /return \[\.\.\.\(await getCmsBuildRedirects\(\)\), \.\.\.LEGACY_URL_REDIRECTS\]/)
+})
