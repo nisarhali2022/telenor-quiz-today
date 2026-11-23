@@ -126,6 +126,21 @@ const nextConfig = {
             : []),
         ],
       },
+      // Blog, category and author pages read ?page=N, so Next renders them per
+      // request. Cache them at Vercel's CDN (the query string is part of the key).
+      ...[
+        '/blog',
+        '/author/:slug',
+        '/:slug((?!api$|admin$|search$|_next$)[^/.]+)',
+      ].map((source) => ({
+        source,
+        headers: [
+          {
+            key: 'Vercel-CDN-Cache-Control',
+            value: 'public, s-maxage=300, stale-while-revalidate=3600',
+          },
+        ],
+      })),
     ]
   },
   async redirects() {

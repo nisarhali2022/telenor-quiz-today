@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { usePathname } from 'next/navigation'
 import LazyAdSenseUnit from './LazyAdSenseUnit'
 import HouseAd from './HouseAd'
 import { AD_SLOTS, hasConfiguredAdSlot } from '@/lib/constants'
@@ -10,7 +11,14 @@ import { useAdSenseSettings } from './AdSenseProvider'
 // image creatives and keep the reserved box exactly the size of the ad, so the
 // page never shifts. If Google has no ad, the ad script is blocked, or the ad
 // would not fit (AdSense forbids cropped ads), the box shows a HouseAd promo.
-export default function AdImage({
+export default function AdImage(props) {
+  // A new page gets a new ad unit; otherwise the promo fallback from an
+  // unfilled ad carries across client-side navigation.
+  const pathname = usePathname()
+  return <AdImageUnit key={pathname} {...props} />
+}
+
+function AdImageUnit({
   width = 300,
   height = 250,
   slot = AD_SLOTS.DISPLAY,

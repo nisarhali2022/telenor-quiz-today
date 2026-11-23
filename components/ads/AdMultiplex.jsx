@@ -1,12 +1,19 @@
 'use client'
 
 import { useState } from 'react'
+import { usePathname } from 'next/navigation'
 import { AD_SLOTS, hasConfiguredAdSlot } from '@/lib/constants'
 import LazyAdSenseUnit from './LazyAdSenseUnit'
 import HouseAd from './HouseAd'
 import { useAdSenseSettings } from './AdSenseProvider'
 
-export default function AdMultiplex({ placementKey = 'article-end' }) {
+export default function AdMultiplex(props) {
+  // A new page gets a new ad unit, so the promo fallback doesn't carry over.
+  const pathname = usePathname()
+  return <AdMultiplexUnit key={pathname} {...props} />
+}
+
+function AdMultiplexUnit({ placementKey = 'article-end' }) {
   const { enabled, publisherId } = useAdSenseSettings()
   const [showHouseAd, setShowHouseAd] = useState(false)
   const isConfigured =

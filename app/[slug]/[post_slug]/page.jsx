@@ -33,6 +33,12 @@ import { serializeJsonLd } from '@/lib/schema';
 
 export const revalidate = 3600;
 
+// Without this, Next renders every article on every request. An empty list
+// keeps builds fast: each article is rendered once, then cached (ISR).
+export async function generateStaticParams() {
+  return [];
+}
+
 export async function generateMetadata({ params }) {
   const { post_slug } = await params;
   const post = await getPostBySlug(post_slug);

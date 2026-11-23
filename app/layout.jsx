@@ -46,7 +46,13 @@ export const metadata = {
 }
 
 export default async function RootLayout({ children }) {
-  const siteSettings = await getSiteSettings()
+  // A brief CMS outage should cost ads on a page, not take the whole site down.
+  let siteSettings = null
+  try {
+    siteSettings = await getSiteSettings()
+  } catch (error) {
+    console.error('Unable to fetch CMS site settings', error)
+  }
   const adsense = siteSettings?.adsense || {}
   const hasAdSenseClient =
     adsense.enabled === true &&
