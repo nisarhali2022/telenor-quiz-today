@@ -34,48 +34,13 @@ test('dead footer and sidebar search files are removed', () => {
   assert.equal(existsSync('hooks/useSearch.js'), false)
 })
 
-test('ad slots are static literal values', () => {
-  const constants = read('lib/constants.js')
-
-  assert.doesNotMatch(constants, /NEXT_PUBLIC_AD_SLOT_/)
-  assert.doesNotMatch(constants, /process\.env\[['"]NEXT_PUBLIC_AD_SLOT_/)
-  assert.match(constants, /DISPLAY:\s*'4404658448'/)
-  assert.match(constants, /IN_FEED:\s*'2662030738'/)
-  assert.match(constants, /IN_ARTICLE:\s*'4213795873'/)
-  assert.match(constants, /MULTIPLEX:\s*'9344075264'/)
-})
-
 test('adsense is controlled centrally by public CMS settings', () => {
   const layout = read('app/layout.jsx')
-  const adBanner = read('components/ads/AdBanner.jsx')
-  const adInArticle = read('components/ads/AdInArticle.jsx')
 
   assert.match(layout, /getSiteSettings/)
   assert.match(layout, /adsense\.enabled === true/)
-  assert.match(adBanner, /useAdSenseSettings/)
-  assert.match(read('components/ads/AdImage.jsx'), /useAdSenseSettings/)
-  assert.match(adInArticle, /import AdImage from '\.\/AdImage'/)
-  assert.match(adBanner, /^'use client'/)
-  assert.match(adInArticle, /^'use client'/)
-})
-
-test('ad spots keep their reserved space when AdSense has no ad', () => {
-  const adSenseUnit = read('components/ads/AdSenseUnit.jsx')
-  const globals = read('styles/globals.css')
-
-  // Unfilled spots are filled with a house promo, never collapsed or hidden.
-  assert.doesNotMatch(adSenseUnit, /collapseUnfilled/)
-  assert.doesNotMatch(globals, /data-ad-status="unfilled"|data-ad-container-status/)
-  for (const component of [
-    'components/ads/AdBanner.jsx',
-    'components/ads/AdImage.jsx',
-    'components/ads/AdMultiplex.jsx',
-  ]) {
-    const source = read(component)
-    assert.doesNotMatch(source, /data-collapse-unfilled/, component)
-    // aria-label on a plain div is flagged by Lighthouse (prohibited ARIA).
-    assert.doesNotMatch(source, /aria-label=/, component)
-  }
+  // Auto ads: no manual ad slot IDs are kept in code.
+  assert.doesNotMatch(read('lib/constants.js'), /NEXT_PUBLIC_AD_SLOT_|AD_SLOTS/)
 })
 
 test('next image config allows all image quality values used by components', () => {

@@ -15,9 +15,6 @@ import { toPlainText } from '@/lib/utils'
 import Breadcrumbs from '@/components/navigation/Breadcrumbs'
 import Pagination from '@/components/navigation/Pagination'
 import PostGrid from '@/components/posts/PostGrid'
-import AdBanner from '@/components/ads/AdBanner'
-import AdInFeed from '@/components/ads/AdInFeed'
-import SideRailAds from '@/components/ads/SideRailAds'
 
 export const revalidate = 3600
 
@@ -79,9 +76,7 @@ export default async function AuthorPage({ params, searchParams }) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }}
       />
-      <SideRailAds placementKey={`author-${slug}-${currentPage}`} />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <AdBanner position="top" variant="horizontal" />
         <Breadcrumbs
           items={[{ label: 'Home', href: '/' }, { label: name }]}
           currentPath={canonicalPath(`/author/${slug}`, currentPage)}
@@ -113,16 +108,12 @@ export default async function AuthorPage({ params, searchParams }) {
         <PostGrid
           posts={archive.posts}
           showDate={false}
-          inFeedAd={
-            <AdInFeed placementKey={`author-${slug}-page-${currentPage}`} />
-          }
         />
         <Pagination
           currentPage={currentPage}
           totalPages={archive.totalPages}
           basePath={`/author/${slug}`}
         />
-        <AdBanner position="bottom" variant="horizontal" />
       </div>
     </>
   )

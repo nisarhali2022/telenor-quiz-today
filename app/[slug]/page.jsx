@@ -10,9 +10,6 @@ import CategoryArchiveLayout from '@/components/posts/CategoryArchiveLayout';
 import Sidebar from '@/components/layout/Sidebar';
 import Pagination from '@/components/navigation/Pagination';
 import Breadcrumbs from '@/components/navigation/Breadcrumbs';
-import AdBanner from '@/components/ads/AdBanner';
-import AdInFeed from '@/components/ads/AdInFeed';
-import SideRailAds from '@/components/ads/SideRailAds';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
 
 import LegalPage from '@/components/legal/LegalPage';
@@ -120,15 +117,11 @@ export default async function SlugPage({ params, searchParams }) {
           <p className="text-text-secondary mt-2 max-w-2xl">{description}</p>
           <p className="text-xs text-text-secondary mt-1">{category.count} post{category.count !== 1 ? 's' : ''}</p>
         </div>
-        <AdBanner position="top" />
         <div className="mt-6 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-8">
           <section>
             <CategoryArchiveLayout
               posts={posts}
               currentPage={currentPage}
-              inFeedAd={
-                <AdInFeed placementKey={`category-${slug}-page-${currentPage}`} />
-              }
             />
             <Pagination currentPage={currentPage} totalPages={totalPages} basePath={`/${slug}`} />
           </section>
@@ -136,8 +129,6 @@ export default async function SlugPage({ params, searchParams }) {
             <Sidebar />
           </Suspense>
         </div>
-        <AdBanner position="bottom" variant="horizontal" />
-        <SideRailAds placementKey={`category-${slug}-${currentPage}`} />
       </div>
     );
   }

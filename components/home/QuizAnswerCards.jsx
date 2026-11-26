@@ -1,13 +1,3 @@
-import { Fragment } from 'react'
-import AdImage from '@/components/ads/AdImage'
-
-// A small image ad after questions 1, 3, 5, ... but never after the last
-// question (the homepage banner already follows the quiz). Padded and labelled
-// so it can't be mistaken for an answer option.
-function hasAdAfterQuestion(index, total) {
-  return index % 2 === 0 && index < total - 1
-}
-
 export default function QuizAnswerCards({ questions }) {
   if (!questions?.length) {
     return (
@@ -30,8 +20,8 @@ export default function QuizAnswerCards({ questions }) {
   return (
     <div className="space-y-5 my-6">
       {questions.map((q, i) => (
-        <Fragment key={i}>
         <div
+          key={i}
           className="overflow-hidden rounded-xl border border-border bg-white shadow-sm"
         >
           <div className="flex items-center gap-3 bg-primary px-5 py-3">
@@ -92,10 +82,6 @@ export default function QuizAnswerCards({ questions }) {
             </div>
           </div>
         </div>
-        {hasAdAfterQuestion(i, questions.length) ? (
-          <AdImage className="py-4" placementKey={`quiz-after-${i + 1}`} />
-        ) : null}
-        </Fragment>
       ))}
     </div>
   )

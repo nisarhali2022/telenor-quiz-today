@@ -29,12 +29,8 @@ import { normalizeCmsContentLinks } from '@/lib/utils'
 import QuizAnswerCards from '@/components/home/QuizAnswerCards'
 import LatestNewsGrid from '@/components/home/LatestNewsGrid'
 import TableOfContents from '@/components/posts/TableOfContents'
-import AdBanner from '@/components/ads/AdBanner'
-import AdImage from '@/components/ads/AdImage'
-import SideRailAds from '@/components/ads/SideRailAds'
 
-// Homepage ads stay in the top part only (title, TOC, quiz, banner below the
-// quiz). Latest News and the long CMS text below it are ad-free.
+// No manual ad placements: Google Auto ads chooses where ads go on every page.
 
 export const revalidate = 3600
 
@@ -119,10 +115,8 @@ export default async function HomePage() {
           dangerouslySetInnerHTML={{ __html: serializeJsonLd(faqSchema) }}
         />
       ) : null}
-      <SideRailAds placementKey="home" narrow />
       {/* Single centered 700px column; the homepage has no sidebar. */}
       <div className="mx-auto max-w-[732px] px-4 py-6">
-        <AdBanner position="top" variant="horizontal" />
         <div>
           <article className="min-w-0">
             {beforeContent.html ? (
@@ -131,8 +125,6 @@ export default async function HomePage() {
                 dangerouslySetInnerHTML={{ __html: beforeContent.html }}
               />
             ) : null}
-
-            <AdImage className="my-5" placementKey="home-above-toc" />
 
             <TableOfContents toc={toc} />
 
@@ -146,8 +138,6 @@ export default async function HomePage() {
             <section className="my-5" aria-label="Daily Telenor quiz">
               <QuizAnswerCards questions={quiz?.questions || []} />
             </section>
-
-            <AdBanner position="mid" eager={false} />
 
             <LatestNewsGrid
               posts={selectedNewsPosts}

@@ -146,7 +146,7 @@ behavior, and tracking are unchanged. The separate Latest News section uses its
 own 30-post homepage pool and renders a lead card, two stacked cards, and three
 bottom cards on desktop; all six stack on mobile.
 
-SEO metadata uses the three-hour-ahead SEO Karachi date, while visible homepage
+SEO metadata uses the five-hour-ahead SEO Karachi date, while visible homepage
 content uses the actual current Karachi date.
 
 ### Posts and Categories

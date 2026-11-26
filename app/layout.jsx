@@ -2,7 +2,6 @@ import { Inter } from 'next/font/google'
 import Script from 'next/script'
 import Header from '@/components/layout/Header'
 import Footer from '@/components/layout/Footer'
-import AdSenseProvider from '@/components/ads/AdSenseProvider'
 import { SITE_CONFIG } from '@/lib/constants'
 import { getSiteSettings } from '@/lib/cms'
 import { serializeJsonLd } from '@/lib/schema'
@@ -92,37 +91,37 @@ export default async function RootLayout({ children }) {
       data-scroll-behavior="smooth"
     >
       <body className="font-body bg-white text-text-primary">
-        <AdSenseProvider settings={adsense}>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(siteSchema) }}
+        />
+        <Header />
+        <main id="main" className="min-h-screen">
+          {children}
+        </main>
+        <Footer />
+        <Script
+          async
+          src={`https://www.googletagmanager.com/gtag/js?id=${SITE_CONFIG.googleAnalyticsId}`}
+          strategy="lazyOnload"
+        />
+        <Script id="google-analytics" strategy="lazyOnload">
+          {`
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){window.dataLayer.push(arguments);}
+            gtag('js', new Date());
+            gtag('config', '${SITE_CONFIG.googleAnalyticsId}');
+          `}
+        </Script>
+        {/* No manual ad units: this one AdSense script lets Google Auto ads
+            place every ad. It loads only when AdSense is enabled in the CMS. */}
+        {hasAdSenseClient && (
           <script
-            type="application/ld+json"
-            dangerouslySetInnerHTML={{ __html: serializeJsonLd(siteSchema) }}
-          />
-          <Header />
-          <main id="main" className="min-h-screen">
-            {children}
-          </main>
-          <Footer />
-          <Script
             async
-            src={`https://www.googletagmanager.com/gtag/js?id=${SITE_CONFIG.googleAnalyticsId}`}
-            strategy="lazyOnload"
+            src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adsense.publisherId}`}
+            crossOrigin="anonymous"
           />
-          <Script id="google-analytics" strategy="lazyOnload">
-            {`
-              window.dataLayer = window.dataLayer || [];
-              function gtag(){window.dataLayer.push(arguments);}
-              gtag('js', new Date());
-              gtag('config', '${SITE_CONFIG.googleAnalyticsId}');
-            `}
-          </Script>
-          {hasAdSenseClient && (
-            <script
-              async
-              src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adsense.publisherId}`}
-              crossOrigin="anonymous"
-            />
-          )}
-        </AdSenseProvider>
+        )}
       </body>
     </html>
   )

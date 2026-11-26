@@ -6,9 +6,6 @@ import PostGrid from '@/components/posts/PostGrid';
 import Sidebar from '@/components/layout/Sidebar';
 import Pagination from '@/components/navigation/Pagination';
 import Breadcrumbs from '@/components/navigation/Breadcrumbs';
-import AdBanner from '@/components/ads/AdBanner';
-import AdInFeed from '@/components/ads/AdInFeed';
-import SideRailAds from '@/components/ads/SideRailAds';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import {
   buildMetadata,
@@ -69,14 +66,11 @@ export default async function BlogPage({ searchParams }) {
         </p>
       </div>
 
-      <AdBanner position="top" />
-
       <div className="mt-6 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-8">
         <section>
           <PostGrid
             posts={posts}
             showDate={false}
-            inFeedAd={<AdInFeed placementKey={`blog-page-${currentPage}`} />}
           />
           <Pagination
             currentPage={currentPage}
@@ -89,8 +83,6 @@ export default async function BlogPage({ searchParams }) {
           <Sidebar />
         </Suspense>
       </div>
-      <AdBanner position="bottom" variant="horizontal" />
-      <SideRailAds placementKey={`blog-${currentPage}`} />
     </div>
   );
 }

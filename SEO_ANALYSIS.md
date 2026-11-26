@@ -60,7 +60,7 @@ the Supabase CMS adapter.
 The homepage has two date modes:
 
 - Visible content date: current Karachi date.
-- SEO date: Karachi date with a three-hour lead.
+- SEO date: Karachi date with a five-hour lead (switches at 19:00 PKT).
 
 The SEO date is used for metadata, WebPage JSON-LD, homepage sitemap lastmod,
 and sitemap index freshness. Visible content date changes at midnight Karachi

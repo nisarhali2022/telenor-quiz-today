@@ -27,12 +27,12 @@ test('Karachi sitemap day start uses the correct offset', () => {
   )
 })
 
-test('SEO Karachi date moves 3 hours ahead of visible date', () => {
-  const beforeSeoSwitch = new Date('2026-06-14T15:59:59Z') // 20:59:59 PKT
+test('SEO Karachi date moves 5 hours ahead of visible date', () => {
+  const beforeSeoSwitch = new Date('2026-06-14T13:59:59Z') // 18:59:59 PKT
   assert.equal(getKarachiDateISO(beforeSeoSwitch), '2026-06-14')
   assert.equal(getSeoKarachiDateISO(beforeSeoSwitch), '2026-06-14')
 
-  const afterSeoSwitch = new Date('2026-06-14T16:00:00Z') // 21:00:00 PKT
+  const afterSeoSwitch = new Date('2026-06-14T14:00:00Z') // 19:00:00 PKT
   assert.equal(getKarachiDateISO(afterSeoSwitch), '2026-06-14')
   assert.equal(getSeoKarachiDateISO(afterSeoSwitch), '2026-06-15')
   assert.equal(
