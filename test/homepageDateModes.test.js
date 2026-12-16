@@ -52,3 +52,42 @@ test('both protected homepage cron routes revalidate the same paths', () => {
     { path: '/api/cron/midnight', schedule: '0 19 * * *' },
   ])
 })
+
+test('from 19:00 PKT the main heading shows the SEO date with a midnight notice', async () => {
+  const { applyEarlySeoDateHeading } = await import('../lib/homeContent.js')
+  const html =
+    '<h1 id="x"><strong>Telenor Quiz Today 16 December 2026 - Latest</strong></h1>' +
+    '<p>Intro</p><h2>Today Telenor Answer 16 December 2026</h2>'
+
+  const early = applyEarlySeoDateHeading(html, {
+    visibleDateLabel: '16 December 2026',
+    seoDateLabel: '17 December 2026',
+  })
+  assert.match(early, /^<h1 id="x"><strong>Telenor Quiz Today 17 December 2026 - Latest<\/strong><\/h1>/)
+  assert.match(
+    early,
+    /<\/h1><p class="homepage-date-notice"><strong>17 December 2026 answers will be updated at 12:00 AM \(Pakistan time\)\.<\/strong><\/p><p>Intro<\/p>/
+  )
+  // Only the main heading changes; the quiz section keeps today's date.
+  assert.match(early, /<h2>Today Telenor Answer 16 December 2026<\/h2>$/)
+  assert.doesNotMatch(early, /answers below are for/i)
+
+  // Same day (00:00–19:00 PKT): nothing changes, no notice.
+  assert.equal(
+    applyEarlySeoDateHeading(html, {
+      visibleDateLabel: '16 December 2026',
+      seoDateLabel: '16 December 2026',
+    }),
+    html
+  )
+})
+
+test('homepage applies the early heading only to content before the quiz', () => {
+  const page = readFileSync('app/page.jsx', 'utf8')
+
+  assert.match(
+    page,
+    /prepareHomeContent\(\s*applyEarlySeoDateHeading\(beforeHtml, \{ visibleDateLabel, seoDateLabel \}\),/
+  )
+  assert.match(page, /const quizHeadingContent = prepareHomeContent\(quizHeadingHtml, usedAnchorIds\)/)
+})

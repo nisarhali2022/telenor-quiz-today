@@ -13,6 +13,7 @@ import {
 import { buildMetadata, getCmsMetadata, resolveCanonicalUrl } from '@/lib/seo'
 import { serializeJsonLd } from '@/lib/schema'
 import {
+  applyEarlySeoDateHeading,
   prepareHomeContent,
   removeInitialDuplicateLatestNews,
   splitHomeContentAtQuizHeading,
@@ -73,7 +74,11 @@ export default async function HomePage() {
     splitHomeContentAtQuizHeading(normalizedHomeHtml)
   const latestNewsId = createHomepageAnchorId(LATEST_NEWS_HEADING)
   const usedAnchorIds = new Set([latestNewsId])
-  const beforeContent = prepareHomeContent(beforeHtml, usedAnchorIds)
+  // 19:00–24:00 PKT: the main heading matches the title's (tomorrow's) date.
+  const beforeContent = prepareHomeContent(
+    applyEarlySeoDateHeading(beforeHtml, { visibleDateLabel, seoDateLabel }),
+    usedAnchorIds
+  )
   const quizHeadingContent = prepareHomeContent(quizHeadingHtml, usedAnchorIds)
   const afterContent = prepareHomeContent(
     removeInitialDuplicateLatestNews(afterHtml),

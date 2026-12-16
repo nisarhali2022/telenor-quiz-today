@@ -21,7 +21,7 @@ test('the CMS rich-text field includes a linked table of contents before the qui
   assert.match(source, /const homeHtml = formatCmsTemplate\(homeContent\.heroText, visibleDateLabel\)/)
   assert.match(source, /const normalizedHomeHtml = normalizeCmsContentLinks\(homeHtml\)/)
   assert.match(source, /splitHomeContentAtQuizHeading\(normalizedHomeHtml\)/)
-  assert.match(source, /prepareHomeContent\(beforeHtml, usedAnchorIds\)/)
+  assert.match(source, /applyEarlySeoDateHeading\(beforeHtml, \{ visibleDateLabel, seoDateLabel \}\),\s*usedAnchorIds/)
   assert.match(source, /<TableOfContents toc=\{toc\} \/>/)
   assert.match(source, /dangerouslySetInnerHTML=\{\{ __html: quizHeadingContent\.html \}\}/)
   assert.match(source, /dangerouslySetInnerHTML=\{\{ __html: afterContent\.html \}\}/)

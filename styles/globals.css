@@ -132,6 +132,16 @@
     margin-top: 0;
   }
 
+  /* 19:00–24:00 PKT notice under the heading: tomorrow's answers at midnight. */
+  .homepage-content .homepage-date-notice {
+    margin: 0.75rem 0 1rem;
+    padding: 0.625rem 0.875rem;
+    border-left: 4px solid #c2410c;
+    border-radius: 0.375rem;
+    background: #fff7ed;
+    color: #7c2d12;
+  }
+
   .homepage-content p,
   .homepage-content li,
   .homepage-content td,
