@@ -14,3 +14,34 @@ test('header navigation marks the current menu item for desktop and mobile', () 
   assert.match(navigation, /bg-primary text-white shadow-sm/)
   assert.match(navigation, /mobile = false/)
 })
+
+test('Telenor menu holds the Packages and Codes submenus', async () => {
+  const { NAV_LINKS } = await import('../lib/constants.js')
+  const telenor = NAV_LINKS.find((link) => link.label === 'Telenor')
+  const [packages, codes] = telenor.children
+
+  assert.equal(telenor.children.length, 2)
+  assert.equal(packages.label, 'Telenor Packages')
+  assert.equal(packages.href, '/telenor/telenor-packages')
+  assert.equal(packages.children.length, 3)
+  assert.equal(codes.label, 'Telenor Codes')
+  assert.equal(codes.href, undefined)
+  assert.equal(codes.children.length, 6)
+
+  const hrefs = [...packages.children, ...codes.children].map((link) => link.href)
+  assert.equal(new Set(hrefs).size, 9)
+  for (const href of hrefs) assert.match(href, /^\/telenor\/telenor-[a-z-]+$/)
+  for (const { href } of packages.children) assert.match(href, /-packages$/)
+  for (const { href } of codes.children) assert.match(href, /-code$/)
+})
+
+test('submenus work by keyboard and touch, not only by hover', () => {
+  const submenu = readFileSync(
+    new URL('../components/layout/HeaderSubmenu.jsx', import.meta.url),
+    'utf8'
+  )
+
+  assert.equal((submenu.match(/aria-expanded=\{open\}/g) || []).length, 2)
+  assert.equal((submenu.match(/aria-controls=\{panelId\}/g) || []).length, 2)
+  assert.match(submenu, /event\.key !== 'Escape'/)
+})

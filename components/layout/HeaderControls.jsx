@@ -62,7 +62,7 @@ export default function HeaderControls() {
         </button>
         <div
           id="mobile-menu"
-          className={`absolute left-0 right-0 top-full border-t border-border bg-white shadow-lg ${
+          className={`absolute left-0 right-0 top-full max-h-[calc(100dvh-5.5rem)] overflow-y-auto overscroll-contain border-t border-border bg-white shadow-lg ${
             isMenuOpen ? 'block' : 'hidden'
           }`}
         >
