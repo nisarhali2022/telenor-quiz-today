@@ -187,6 +187,11 @@ export function MobileSubmenu({ link, pathname, linkClassName, isCurrent = false
   )
 }
 
-function hasCurrentPage(link, pathname) {
-  return link.href === pathname || Boolean(link.children?.some((child) => hasCurrentPage(child, pathname)))
+/** True on the link's own page, on posts inside its category, or on a page below it. */
+export function hasCurrentPage(link, pathname) {
+  return (
+    pathname === link.href ||
+    Boolean(link.href && pathname.startsWith(`${link.href}/`)) ||
+    Boolean(link.children?.some((child) => hasCurrentPage(child, pathname)))
+  )
 }

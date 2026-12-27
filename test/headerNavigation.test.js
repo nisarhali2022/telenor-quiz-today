@@ -15,17 +15,19 @@ test('header navigation marks the current menu item for desktop and mobile', () 
   assert.match(navigation, /mobile = false/)
 })
 
-test('Telenor menu holds the Packages and Codes submenus', async () => {
+test('Telenor Packages and Telenor Codes are top menus with their own submenus', async () => {
   const { NAV_LINKS } = await import('../lib/constants.js')
-  const telenor = NAV_LINKS.find((link) => link.label === 'Telenor')
-  const [packages, codes] = telenor.children
+  const [, packages, codes] = NAV_LINKS
 
-  assert.equal(telenor.children.length, 2)
+  assert.deepEqual(
+    NAV_LINKS.map((link) => link.label),
+    ['Telenor Quiz Today', 'Telenor Packages', 'Telenor Codes', 'Telecom', 'Blog']
+  )
   assert.equal(packages.label, 'Telenor Packages')
-  assert.equal(packages.href, '/telenor/telenor-packages')
+  assert.equal(packages.href, '/telenor-packages')
   assert.equal(packages.children.length, 3)
   assert.equal(codes.label, 'Telenor Codes')
-  assert.equal(codes.href, undefined)
+  assert.equal(codes.href, '/telenor-codes')
   assert.equal(codes.children.length, 6)
 
   const hrefs = [...packages.children, ...codes.children].map((link) => link.href)

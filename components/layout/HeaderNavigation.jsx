@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { NAV_LINKS } from '@/lib/constants'
-import { DesktopSubmenu, MobileSubmenu } from './HeaderSubmenu'
+import { DesktopSubmenu, hasCurrentPage, MobileSubmenu } from './HeaderSubmenu'
 
 function isCurrentNavigationPath(pathname, href) {
   if (href === '/') return pathname === '/'
@@ -14,8 +14,10 @@ export default function HeaderNavigation({ mobile = false, onNavigate }) {
   const pathname = usePathname() || '/'
 
   return NAV_LINKS.map((link) => {
-    const isCurrent = isCurrentNavigationPath(pathname, link.href)
     const hasSubmenu = Boolean(link.children?.length)
+    const isCurrent =
+      isCurrentNavigationPath(pathname, link.href) ||
+      (hasSubmenu && hasCurrentPage(link, pathname))
     // Items with a submenu carry their padding on the link and arrow inside.
     const className = mobile
       ? `rounded-lg text-sm font-semibold transition-colors ${hasSubmenu ? '' : 'block px-4 py-3'} ${
