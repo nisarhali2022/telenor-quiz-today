@@ -16,7 +16,7 @@ export default function HeaderNavigation({ mobile = false, onNavigate }) {
   return NAV_LINKS.map((link) => {
     const hasSubmenu = Boolean(link.children?.length)
     const isCurrent =
-      isCurrentNavigationPath(pathname, link.href) ||
+      Boolean(link.href && isCurrentNavigationPath(pathname, link.href)) ||
       (hasSubmenu && hasCurrentPage(link, pathname))
     // Items with a submenu carry their padding on the link and arrow inside.
     const className = mobile
@@ -34,7 +34,7 @@ export default function HeaderNavigation({ mobile = false, onNavigate }) {
     if (hasSubmenu) {
       return mobile ? (
         <MobileSubmenu
-          key={link.href}
+          key={link.label}
           link={link}
           pathname={pathname}
           linkClassName={className}
@@ -42,7 +42,7 @@ export default function HeaderNavigation({ mobile = false, onNavigate }) {
         />
       ) : (
         <DesktopSubmenu
-          key={link.href}
+          key={link.label}
           link={link}
           pathname={pathname}
           linkClassName={className}

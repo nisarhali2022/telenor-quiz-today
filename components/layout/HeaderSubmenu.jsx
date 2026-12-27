@@ -70,7 +70,11 @@ export function DesktopSubmenu({ link, pathname, level = 0, linkClassName = '', 
         <button
           ref={buttonRef}
           type="button"
-          className={link.href ? 'py-2 pl-1 pr-2' : 'flex flex-1 items-center justify-between py-2.5 pl-3 pr-2 text-left'}
+          className={
+            link.href
+              ? 'py-2 pl-1 pr-2'
+              : `flex flex-1 items-center justify-between gap-1 pl-3 pr-2 text-left ${isTopLevel ? 'py-2' : 'py-2.5'}`
+          }
           aria-label={link.href ? `${link.label} submenu` : undefined}
           aria-expanded={open}
           aria-controls={panelId}
